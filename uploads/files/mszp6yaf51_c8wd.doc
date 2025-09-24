@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<title>Evenement</title>
+	<style>
+		@page {
+			margin: 0px;
+			font-family: Arial, Helvetica, sans-serif;
+		}
+
+		body,
+		h1,
+		h2,
+		h3,
+		h4,
+		h5,
+		h6 {
+			margin: 0px;
+			padding: 0px;
+			font-family: Arial, Helvetica, sans-serif;
+		}
+
+		small {
+			font-size: 12px;
+			color: #888;
+		}
+
+		.ajax-page-load-indicator {
+			display: none;
+			visibility: hidden;
+		}
+
+		#report-header {
+			position: relative;
+			border-top: 2px solid #0066cc;
+			border-bottom: 5px solid #0066cc;
+			background: #fafafa;
+			padding: 10px;
+		}
+		
+		#report-header table{
+			margin:0;
+		}
+		
+		#report-header .sub-title {
+			font-size: small;
+			color: #888;
+		}
+
+		#report-header img {
+			height: 50px;
+			width: 50px;
+		}
+
+		#report-title {
+			background: #fafafa;
+			margin-top: 20px;
+			margin-bottom: 20px;
+			padding: 10px 20px;
+			font-size: 24px;
+		}
+		#report-body{
+			padding: 20px;
+		}
+
+		#report-footer {
+			padding: 10px;
+			background: #fafafa;
+			border-top: 2px solid #0066cc;
+			position: absolute;
+			bottom: 0;
+			left:0;
+			width: 98%;
+			overflow: hidden;
+			margin: 0 auto;
+		}
+		
+		#report-footer table{
+			margin: 0;
+			overflow: hidden;
+		}
+
+		table,
+		.table {
+			width: 100%;
+			max-width: 100%;
+			margin-bottom: 1rem;
+			border-collapse: collapse;
+		}
+
+		.table th,
+		.table td {
+			padding: 0.75rem;
+			vertical-align: top;
+			border-top: 1px solid #eceeef;
+		}
+
+		.table thead th {
+			vertical-align: bottom;
+			border-bottom: 2px solid #eceeef;
+		}
+
+		.table tbody+tbody {
+			border-top: 2px solid #eceeef;
+		}
+
+		.table .table {
+			background-color: #fff;
+		}
+
+		.table-sm th,
+		.table-sm td {
+			padding: 0.3rem;
+		}
+
+		.table-bordered {
+			border: 1px solid #eceeef;
+		}
+
+		.table-bordered th,
+		.table-bordered td {
+			border: 1px solid #eceeef;
+		}
+
+		.table-bordered thead th,
+		.table-bordered thead td {
+			border-bottom-width: 2px;
+		}
+
+		.table-striped tbody tr:nth-of-type(odd) {
+			background-color: rgba(0, 0, 0, 0.05);
+		}
+
+		.table-hover tbody tr:hover {
+			background-color: rgba(0, 0, 0, 0.075);
+		}
+
+		.table-active,
+		.table-active>th,
+		.table-active>td {
+			background-color: rgba(0, 0, 0, 0.075);
+		}
+
+		.table-hover .table-active:hover {
+			background-color: rgba(0, 0, 0, 0.075);
+		}
+
+		.table-hover .table-active:hover>td,
+		.table-hover .table-active:hover>th {
+			background-color: rgba(0, 0, 0, 0.075);
+		}
+
+		.table-success,
+		.table-success>th,
+		.table-success>td {
+			background-color: #dff0d8;
+		}
+
+		.table-hover .table-success:hover {
+			background-color: #d0e9c6;
+		}
+
+		.table-hover .table-success:hover>td,
+		.table-hover .table-success:hover>th {
+			background-color: #d0e9c6;
+		}
+
+		.table-info,
+		.table-info>th,
+		.table-info>td {
+			background-color: #d9edf7;
+		}
+
+		.table-hover .table-info:hover {
+			background-color: #c4e3f3;
+		}
+
+		.table-hover .table-info:hover>td,
+		.table-hover .table-info:hover>th {
+			background-color: #c4e3f3;
+		}
+
+		.table-warning,
+		.table-warning>th,
+		.table-warning>td {
+			background-color: #fcf8e3;
+		}
+
+		.table-hover .table-warning:hover {
+			background-color: #faf2cc;
+		}
+
+		.table-hover .table-warning:hover>td,
+		.table-hover .table-warning:hover>th {
+			background-color: #faf2cc;
+		}
+
+		.table-danger,
+		.table-danger>th,
+		.table-danger>td {
+			background-color: #f2dede;
+		}
+
+		.table-hover .table-danger:hover {
+			background-color: #ebcccc;
+		}
+
+		.table-hover .table-danger:hover>td,
+		.table-hover .table-danger:hover>th {
+			background-color: #ebcccc;
+		}
+
+		.thead-inverse th {
+			color: #fff;
+			background-color: #292b2c;
+		}
+
+		.thead-default th {
+			color: #464a4c;
+			background-color: #eceeef;
+		}
+
+		.table-inverse {
+			color: #fff;
+			background-color: #292b2c;
+		}
+
+		.table-inverse th,
+		.table-inverse td,
+		.table-inverse thead th {
+			border-color: #fff;
+		}
+
+		.table-inverse.table-bordered {
+			border: 0;
+		}
+
+		.table-responsive {
+			display: block;
+			width: 100%;
+			overflow-x: auto;
+			-ms-overflow-style: -ms-autohiding-scrollbar;
+		}
+
+		.table-responsive.table-bordered {
+			border: 0;
+		}
+	</style>
+</head>
+
+<body>
+	<div id="report-header">
+		<table class="table table-sm">
+			<tr>
+				<th align="left" valign="middle" width="60">
+					<img width="50" height="50" src="http://localhost/courrier/assets/images/logo.png">
+				</th>
+				<th align="left" valign="middle">
+					<h3 class="company-name">Commune de Kaolack</h3>
+					<small class="sub-title">Gestion du Courrier </small>
+				</th>
+				<th align="right" valign="middle">
+					<div class="company-info">
+						<div>Phone: <span class="sub-title"></span></div>
+						<div>Email: <span class="sub-title"></span></div>
+						<div>Web: <span class="sub-title"></span></div>
+					</div>
+					
+				</th>
+			</tr>
+		</table>
+	</div>
+
+	<div id="report-title">Evenement</div>
+	<div id="report-body">
+                                <table class="table  table-striped table-sm text-left">
+                                    <thead class="table-header bg-light">
+                                        <tr>
+                                                                                        <th class="td-reference_courrier"> Reference Courrier</th>
+                                            <th class="td-numero_courrier"> Numero Courrier</th>
+                                            <th class="td-date_evenement"> Date Evenement</th>
+                                            <th class="td-user_identification"> Utilisateur</th>
+                                            <th class="td-user_avatar"> Avatar</th>
+                                            <th class="td-action"> Action</th>
+                                            <th class="td-user2_identification"> Destinataire</th>
+                                            <th class="td-user2_avatar"> Avatar</th>
+                                            
+                                        </tr>
+                                    </thead>
+                                                                        <tbody class="page-data" id="page-data-list-page-joxye120s5qn">
+                                        <!--record-->
+                                                                                <tr>
+                                                                                            <td class="td-reference_courrier"> C00005</td>
+                                                <td class="td-numero_courrier">
+                                                    <span>
+                                                        ADM10004-25 
+                                                    </span>
+                                                </td>
+                                                <td class="td-date_evenement"> 2025-09-17 09:42:01</td>
+                                                <td class="td-user_identification">
+                                                    <span>
+                                                        Directeur 
+                                                    </span>
+                                                </td>
+                                                <td class="td-user_avatar">				<a data-gallery="">
+					<img src="http://localhost/courrier/helpers/timthumb.php?src=https://localhost/courrierfera/uploads/files/0wuevfdrgsm7jah.jpg&h=50&w=50">
+				</a>
+		</td>
+                                                <td class="td-action">
+                                                    <span>
+                                                        Imputation courrier numÃ©ro  : ADM10004-25 intitulÃ© :LETRE D'INFORMATION  
+                                                    </span>
+                                                </td>
+                                                <td class="td-user2_identification">
+                                                    <span>
+                                                        Mme Sow 
+                                                    </span>
+                                                </td>
+                                                <td class="td-user2_avatar">				<a data-gallery="">
+					<img src="http://localhost/courrier/helpers/timthumb.php?src=https://localhost/courrierfera/uploads/files/0of45kt6xqbdhz9.jpg&h=50&w=50">
+				</a>
+		</td>
+                                                
+                                            </tr>
+                                                                                    <tr>
+                                                                                            <td class="td-reference_courrier"> C00005</td>
+                                                <td class="td-numero_courrier">
+                                                    <span>
+                                                        ADM10004-25 
+                                                    </span>
+                                                </td>
+                                                <td class="td-date_evenement"> 2025-09-17 09:41:41</td>
+                                                <td class="td-user_identification">
+                                                    <span>
+                                                        Directeur 
+                                                    </span>
+                                                </td>
+                                                <td class="td-user_avatar">				<a data-gallery="">
+					<img src="http://localhost/courrier/helpers/timthumb.php?src=https://localhost/courrierfera/uploads/files/0wuevfdrgsm7jah.jpg&h=50&w=50">
+				</a>
+		</td>
+                                                <td class="td-action">
+                                                    <span>
+                                                        Modification- Transmission courrier numÃ©ro ADM10004-25 intitulÃ© : LETRE D'INFORMATION  
+                                                    </span>
+                                                </td>
+                                                <td class="td-user2_identification">
+                                                    <span>
+                                                         
+                                                    </span>
+                                                </td>
+                                                <td class="td-user2_avatar"></td>
+                                                
+                                            </tr>
+                                                                                    <tr>
+                                                                                            <td class="td-reference_courrier"> C00005</td>
+                                                <td class="td-numero_courrier">
+                                                    <span>
+                                                        ADM10004-25 
+                                                    </span>
+                                                </td>
+                                                <td class="td-date_evenement"> 2025-09-17 09:40:07</td>
+                                                <td class="td-user_identification">
+                                                    <span>
+                                                        Pape Alioune SARR 
+                                                    </span>
+                                                </td>
+                                                <td class="td-user_avatar">				<a data-gallery="">
+					<img src="http://localhost/courrier/helpers/timthumb.php?src=https://localhost/courrierfera/uploads/files/tmpc97u8z_gsva1.jpg&h=50&w=50">
+				</a>
+		</td>
+                                                <td class="td-action">
+                                                    <span>
+                                                        Traitement imputation courrier numÃ©ro  : ADM10004-25 intitulÃ© :LETRE D'INFORMATION  
+                                                    </span>
+                                                </td>
+                                                <td class="td-user2_identification">
+                                                    <span>
+                                                         
+                                                    </span>
+                                                </td>
+                                                <td class="td-user2_avatar"></td>
+                                                
+                                            </tr>
+                                                                                    <tr>
+                                                                                            <td class="td-reference_courrier"> C00005</td>
+                                                <td class="td-numero_courrier">
+                                                    <span>
+                                                        ADM10004-25 
+                                                    </span>
+                                                </td>
+                                                <td class="td-date_evenement"> 2025-09-16 15:59:10</td>
+                                                <td class="td-user_identification">
+                                                    <span>
+                                                        Directeur 
+                                                    </span>
+                                                </td>
+                                                <td class="td-user_avatar">				<a data-gallery="">
+					<img src="http://localhost/courrier/helpers/timthumb.php?src=https://localhost/courrierfera/uploads/files/0wuevfdrgsm7jah.jpg&h=50&w=50">
+				</a>
+		</td>
+                                                <td class="td-action">
+                                                    <span>
+                                                        Imputation courrier numÃ©ro  : ADM10004-25 intitulÃ© :LETRE D'INFORMATION  
+                                                    </span>
+                                                </td>
+                                                <td class="td-user2_identification">
+                                                    <span>
+                                                        Pape Alioune SARR 
+                                                    </span>
+                                                </td>
+                                                <td class="td-user2_avatar">				<a data-gallery="">
+					<img src="http://localhost/courrier/helpers/timthumb.php?src=https://localhost/courrierfera/uploads/files/tmpc97u8z_gsva1.jpg&h=50&w=50">
+				</a>
+		</td>
+                                                
+                                            </tr>
+                                                                                    <tr>
+                                                                                            <td class="td-reference_courrier"> C00005</td>
+                                                <td class="td-numero_courrier">
+                                                    <span>
+                                                        ADM10004-25 
+                                                    </span>
+                                                </td>
+                                                <td class="td-date_evenement"> 2025-09-16 15:58:31</td>
+                                                <td class="td-user_identification">
+                                                    <span>
+                                                        Chef bureau courrier 
+                                                    </span>
+                                                </td>
+                                                <td class="td-user_avatar">				<a data-gallery="">
+					<img src="http://localhost/courrier/helpers/timthumb.php?src=https://www.courrier-anaser.sn/uploads/files/cl754_suw6zgmde.jpg&h=50&w=50">
+				</a>
+		</td>
+                                                <td class="td-action">
+                                                    <span>
+                                                        Modification- Transmission courrier numÃ©ro ADM10004-25 intitulÃ© : LETRE D'INFORMATION  
+                                                    </span>
+                                                </td>
+                                                <td class="td-user2_identification">
+                                                    <span>
+                                                         
+                                                    </span>
+                                                </td>
+                                                <td class="td-user2_avatar"></td>
+                                                
+                                            </tr>
+                                                                                    <tr>
+                                                                                            <td class="td-reference_courrier"> C00005</td>
+                                                <td class="td-numero_courrier">
+                                                    <span>
+                                                        ADM10004-25 
+                                                    </span>
+                                                </td>
+                                                <td class="td-date_evenement"> 2025-09-16 15:55:28</td>
+                                                <td class="td-user_identification">
+                                                    <span>
+                                                        Agent saisie 
+                                                    </span>
+                                                </td>
+                                                <td class="td-user_avatar">				<a data-gallery="">
+					<img src="http://localhost/courrier/helpers/timthumb.php?src=https://localhost/courrier2023/uploads/files/5pzgbmild1n_v40.png&h=50&w=50">
+				</a>
+		</td>
+                                                <td class="td-action">
+                                                    <span>
+                                                        Insertion courrier numÃ©ro ADM10004-25 intitulÃ© : LETRE D'INFORMATION  
+                                                    </span>
+                                                </td>
+                                                <td class="td-user2_identification">
+                                                    <span>
+                                                         
+                                                    </span>
+                                                </td>
+                                                <td class="td-user2_avatar"></td>
+                                                
+                                            </tr>
+                                                                                    <tr>
+                                                                                            <td class="td-reference_courrier"> RefTest</td>
+                                                <td class="td-numero_courrier">
+                                                    <span>
+                                                        0001 
+                                                    </span>
+                                                </td>
+                                                <td class="td-date_evenement"> 2022-11-16 15:51:34</td>
+                                                <td class="td-user_identification">
+                                                    <span>
+                                                        Agent saisie 
+                                                    </span>
+                                                </td>
+                                                <td class="td-user_avatar">				<a data-gallery="">
+					<img src="http://localhost/courrier/helpers/timthumb.php?src=https://localhost/courrier2023/uploads/files/5pzgbmild1n_v40.png&h=50&w=50">
+				</a>
+		</td>
+                                                <td class="td-action">
+                                                    <span>
+                                                        Modification- Transmission courrier numÃ©ro 0001 intitulÃ© : AZEAZ AAEZE 
+                                                    </span>
+                                                </td>
+                                                <td class="td-user2_identification">
+                                                    <span>
+                                                         
+                                                    </span>
+                                                </td>
+                                                <td class="td-user2_avatar"></td>
+                                                
+                                            </tr>
+                                                                                    <tr>
+                                                                                            <td class="td-reference_courrier"> RefTest</td>
+                                                <td class="td-numero_courrier">
+                                                    <span>
+                                                        0001 
+                                                    </span>
+                                                </td>
+                                                <td class="td-date_evenement"> 2022-11-16 15:41:25</td>
+                                                <td class="td-user_identification">
+                                                    <span>
+                                                        Agent saisie 
+                                                    </span>
+                                                </td>
+                                                <td class="td-user_avatar">				<a data-gallery="">
+					<img src="http://localhost/courrier/helpers/timthumb.php?src=https://localhost/courrier2023/uploads/files/5pzgbmild1n_v40.png&h=50&w=50">
+				</a>
+		</td>
+                                                <td class="td-action">
+                                                    <span>
+                                                        Insertion courrier numÃ©ro 0001 intitulÃ© : AZEAZ AAEZE 
+                                                    </span>
+                                                </td>
+                                                <td class="td-user2_identification">
+                                                    <span>
+                                                         
+                                                    </span>
+                                                </td>
+                                                <td class="td-user2_avatar"></td>
+                                                
+                                            </tr>
+                                                                                        <!--endrecord-->
+                                        </tbody>
+                                        <tbody class="search-data" id="search-data-list-page-joxye120s5qn"></tbody>
+                                                                            </table>
+                                                                    </div>
+	<div id="report-footer">
+		<table class="table table-sm">
+			<tr>
+				<td align="left" valign="middle" width="30">
+					<img width="30" height="30" src="http://localhost/courrier/assets/images/logo.png">
+				</td>
+				<td align="left" valign="middle">
+					Soft Solutions SARL.
+				</td>
+				<td align="right" valign="middle">
+					19th September, 2025 03:07				</td>
+			</tr>
+		</table>
+	</div>
+
+
+	</body>
+
+</html>

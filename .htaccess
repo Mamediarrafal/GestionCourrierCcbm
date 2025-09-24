@@ -1,0 +1,21 @@
+Options +FollowSymLinks
+RewriteEngine On
+
+# Redirection des erreurs
+ErrorDocument 404 /courrier/error/404
+ErrorDocument 500 /courrier/error/500
+
+# Conditions de base
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Règle principale de routage
+RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
+
+# Paramètres PHP
+<IfModule mod_php7.c>
+    php_flag display_errors On
+    php_value max_execution_time 300
+    php_value max_input_time 300
+    php_value memory_limit 256M
+</IfModule>
