@@ -260,7 +260,7 @@ class UserController extends SecureController{
 		$this->rec_id = $rec_id;
 		$tablename = $this->tablename;
 		 //editable fields
-		$fields = $this->fields = array("iduser","identification","poste","login","emailuser","cellulaire","avatar","user_role_id");
+		$fields = $this->fields = array("iduser","identification","poste","login","emailuser","cellulaire","avatar","user_role_id","direction","division","niveau_imputation");
 		if($formdata){
 			$postdata = $this->format_request_data($formdata);
 			$this->rules_array = array(
@@ -270,6 +270,7 @@ class UserController extends SecureController{
 				'emailuser' => 'required|valid_email',
 				'avatar' => 'required',
 				'user_role_id' => 'required',
+				'direction' => 'required',
 			);
 			$this->sanitize_array = array(
 				'identification' => 'sanitize_string',
@@ -279,6 +280,9 @@ class UserController extends SecureController{
 				'cellulaire' => 'sanitize_string',
 				'avatar' => 'sanitize_string',
 				'user_role_id' => 'sanitize_string',
+				'direction' => 'sanitize_string',
+				'division' => 'sanitize_string',
+				'niveau_imputation' => 'sanitize_string',
 			);
 			$modeldata = $this->modeldata = $this->validate_form($postdata);
 

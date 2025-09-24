@@ -465,8 +465,6 @@ $db->insert("evenement", $table_data);
             '".get_active_user('niveau_imputation')."' =1 AND
               (
                       ( imputation.iduser='".USER_ID."'   AND (imputation.etat_traitement <3 OR imputation.etat_traitement=6 OR imputation.etat_traitement=4) AND infos_courrier.etat=4 )
-                       or
-                   (imputation.origine='".USER_ID."'   AND (imputation.etat_traitement <=3 OR imputation.etat_traitement=6 OR imputation.etat_traitement=4) AND infos_courrier.etat=4 )
                         )
                    )
                 )

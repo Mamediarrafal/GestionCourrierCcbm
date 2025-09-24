@@ -98,6 +98,96 @@ $redirect_to = $this->redirect_to;
                                                 <div class="form-group ">
                                                     <div class="row">
                                                         <div class="col-sm-4">
+                                                            <label class="control-label" for="direction"><?php print_lang('direction'); ?> <span class="text-danger">*</span></label>
+                                                        </div>
+                                                        <div class="col-sm-8">
+                                                            <div class="">
+                                                                <select required id="ctrl-direction" name="direction" placeholder="<?php print_lang('s_lectionnez_une_valeur'); ?>" class="custom-select">
+                                                                    <option value=""><?php print_lang('s_lectionnez_une_valeur'); ?></option>
+                                                                    <?php
+                                                                    $rec = $data['direction'];
+                                                                    $direction_options = $comp_model->user_direction_option_list();
+                                                                    if(!empty($direction_options)){
+                                                                    foreach($direction_options as $option){
+                                                                    $value = (!empty($option['value']) ? $option['value'] : null);
+                                                                    $label = (!empty($option['label']) ? $option['label'] : $value);
+                                                                    $selected = ( $value == $rec ? 'selected' : null );
+                                                                    ?>
+                                                                    <option <?php echo $selected; ?> value="<?php echo $value; ?>">
+                                                                        <?php echo $label; ?>
+                                                                    </option>
+                                                                    <?php
+                                                                    }
+                                                                    }
+                                                                    ?>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group ">
+                                                    <div class="row">
+                                                        <div class="col-sm-4">
+                                                            <label class="control-label" for="division"><?php print_lang('division'); ?> </label>
+                                                        </div>
+                                                        <div class="col-sm-8">
+                                                            <div class="">
+                                                                <select id="ctrl-division" name="division" placeholder="<?php print_lang('s_lectionnez_une_valeur'); ?>" class="custom-select">
+                                                                    <option value=""><?php print_lang('s_lectionnez_une_valeur'); ?></option>
+                                                                    <?php
+                                                                    $rec = $data['division'];
+                                                                    $division_options = $comp_model->user_division_option_list($data['direction']);
+                                                                    if(!empty($division_options)){
+                                                                    foreach($division_options as $option){
+                                                                    $value = (!empty($option['value']) ? $option['value'] : null);
+                                                                    $label = (!empty($option['label']) ? $option['label'] : $value);
+                                                                    $selected = ( $value == $rec ? 'selected' : null );
+                                                                    ?>
+                                                                    <option <?php echo $selected; ?> value="<?php echo $value; ?>">
+                                                                        <?php echo $label; ?>
+                                                                    </option>
+                                                                    <?php
+                                                                    }
+                                                                    }
+                                                                    ?>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group ">
+                                                    <div class="row">
+                                                        <div class="col-sm-4">
+                                                            <label class="control-label" for="niveau_imputation"><?php print_lang('niveau_imputation'); ?> </label>
+                                                        </div>
+                                                        <div class="col-sm-8">
+                                                            <div class="">
+                                                                <select id="ctrl-niveau_imputation" name="niveau_imputation" placeholder="<?php print_lang('s_lectionnez_une_valeur'); ?>" class="custom-select">
+                                                                    <option value=""><?php print_lang('s_lectionnez_une_valeur'); ?></option>
+                                                                    <?php
+                                                                    $rec = $data['niveau_imputation'];
+                                                                    $niveau_imputation_options = $comp_model->user_niveau_imputation_option_list();
+                                                                    if(!empty($niveau_imputation_options)){
+                                                                    foreach($niveau_imputation_options as $option){
+                                                                    $value = (!empty($option['value']) ? $option['value'] : null);
+                                                                    $label = (!empty($option['label']) ? $option['label'] : $value);
+                                                                    $selected = ( $value == $rec ? 'selected' : null );
+                                                                    ?>
+                                                                    <option <?php echo $selected; ?> value="<?php echo $value; ?>">
+                                                                        <?php echo $label; ?>
+                                                                    </option>
+                                                                    <?php
+                                                                    }
+                                                                    }
+                                                                    ?>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group ">
+                                                    <div class="row">
+                                                        <div class="col-sm-4">
                                                             <label class="control-label" for="user_role_id"><?php print_lang('profil'); ?> <span class="text-danger">*</span></label>
                                                         </div>
                                                         <div class="col-sm-8">
@@ -158,3 +248,28 @@ $redirect_to = $this->redirect_to;
                             </div>
                         </div>
                     </section>
+                    <script>
+                        $(document).ready(function(){
+                            $('#ctrl-direction').change(function(){
+                                var direction_id = $(this).val();
+                                if(direction_id){
+                                    $.ajax({
+                                        type: 'GET',
+                                        url: 'api/json/user_division_option_list/' + direction_id,
+                                        success: function(data){
+                                            var division_select = $('#ctrl-division');
+                                            division_select.empty();
+                                            division_select.append('<option value=""><?php print_lang('s_lectionnez_une_valeur'); ?></option>');
+                                            if(data && data.length > 0){
+                                                data.forEach(function(option){
+                                                    division_select.append('<option value="' + option.value + '">' + option.label + '</option>');
+                                                });
+                                            }
+                                        }
+                                    });
+                                } else {
+                                    $('#ctrl-division').empty().append('<option value=""><?php print_lang('s_lectionnez_une_valeur'); ?></option>');
+                                }
+                            });
+                        });
+                    </script>
