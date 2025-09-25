@@ -56,11 +56,12 @@ class ImputationController extends SecureController{
 				destinataire.iduser LIKE ? OR 
 				destinataire.identification LIKE ? OR 
 				destinataire.avatar LIKE ? OR 
+				destinataire.direction LIKE ? OR 
 				niveau_de_priorite.idniveau LIKE ? OR 
 				instructions.idinst LIKE ?
 			)";
 			$search_params = array(
-				"%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%"
+				"%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%"
 			);
 			//setting search conditions
 			$db->where($search_condition, $search_params);
@@ -79,6 +80,7 @@ class ImputationController extends SecureController{
 		else{
 			$db->orderBy("imputation.idimputation", ORDER_TYPE);
 		}
+		$user_direction = get_active_user('direction');
 		$db->where("(
 (  (".USER_ROLE."=4 ) AND  imputation.idcourrier=".$idco." AND  imputation.niveau='".(get_active_user('niveau_imputation')+1)."' AND imputation.iduser = ".USER_ID.")
 OR (".USER_ROLE."=6 AND  imputation.idcourrier=".$idco.")
@@ -454,24 +456,8 @@ $db->insert("evenement", $table_data);
 		else{
 			$db->orderBy("imputation.idimputation", ORDER_TYPE);
 		}
-		$db->where("
-(
-    ('".USER_ROLE."'=4 AND  (imputation.iduser='".USER_ID."') AND (imputation.etat_traitement <3 OR imputation.etat_traitement=6 OR imputation.etat_traitement=4 )   AND infos_courrier.etat=4)
-    OR
-    (
-       ( '".USER_ROLE."'=5 AND
-          (
-           (
-            '".get_active_user('niveau_imputation')."' =1 AND
-              (
-                      ( imputation.iduser='".USER_ID."'   AND (imputation.etat_traitement <3 OR imputation.etat_traitement=6 OR imputation.etat_traitement=4) AND infos_courrier.etat=4 )
-                        )
-                   )
-                )
-            )
-    )
-)
- ");
+		// Simplify and unify filtering to show only imputations assigned to the logged-in user
+		$db->where("imputation.iduser", USER_ID);
 		if($fieldname){
 			$db->where($fieldname , $fieldvalue); //filter by a single field name
 		}

@@ -87,6 +87,10 @@ class Imputations_en_attenteController extends SecureController{
 		if(USER_ROLE == 5){
 			$db->where("imputations_en_attente.etat_traitement", 3);
 		}
+		// Filtrer les imputations en attente pour l'utilisateur connecté sauf pour admin (1) et directeur général (33)
+		if(USER_ROLE != 1 && USER_ROLE != 33){
+			$db->where("imputations_en_attente.iduser", USER_ID);
+		}
 		if(!empty($request->orderby)){
 			$orderby = $request->orderby;
 			$ordertype = (!empty($request->ordertype) ? $request->ordertype : ORDER_TYPE);

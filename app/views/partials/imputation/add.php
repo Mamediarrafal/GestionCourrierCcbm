@@ -62,7 +62,7 @@ $redirect_to = $this->redirect_to;
                                             </div>
                                         </div>
                                         <input id="ctrl-delai_traitement"  value="<?php  echo $this->set_field_value('delai_traitement',"8"); ?>" type="hidden" placeholder="<?php print_lang('entrer_delai_traitement'); ?>"  required="" name="delai_traitement"  class="form-control " />
-                                            <input id="ctrl-idcourrier"  value="<?php  echo $this->set_field_value('idcourrier',""); ?>" type="hidden" placeholder="<?php print_lang('entrer_code_courrier'); ?>"  name="idcourrier"  class="form-control " />
+                                                <input id="ctrl-idcourrier"  value="<?php  echo $this->set_field_value('idcourrier', $this->idcourrier ?? ""); ?>" type="hidden" placeholder="<?php print_lang('entrer_code_courrier'); ?>"  name="idcourrier"  class="form-control " />
                                                 <div class="form-group ">
                                                     <div class="row">
                                                         <div class="col-sm-4">
