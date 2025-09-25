@@ -22,6 +22,12 @@ class Menu{
 		),
 		
 		array(
+			'path' => 'courrier/list_par_direction', 
+			'label' => 'Courriers par Direction', 
+			'icon' => '<i class="material-icons ">view_list</i>'
+		),
+		
+		array(
 			'path' => 'user', 
 			'label' => 'Gestion des utilisateurs', 
 			'icon' => '<i class="material-icons ">perm_identity</i>'
@@ -68,7 +74,8 @@ class Menu{
 		array(
 			'path' => 'droit_lister', 
 			'label' => 'Paramétrage', 
-			'icon' => '<i class="material-icons ">youtube_searched_for</i>','submenu' => array(
+			'icon' => '<i class="material-icons ">youtube_searched_for</i>',
+'submenu' => array(
 		array(
 			'path' => 'direction', 
 			'label' => 'Les Directions', 
@@ -114,7 +121,8 @@ class Menu{
 		array(
 			'path' => 'droit_lister', 
 			'label' => 'Workflow', 
-			'icon' => '<i class="material-icons ">settings_input_component</i>','submenu' => array(
+			'icon' => '<i class="material-icons ">settings_input_component</i>',
+'submenu' => array(
 		array(
 			'path' => 'droit_lister', 
 			'label' => 'Accèe en affichage', 
@@ -134,7 +142,8 @@ class Menu{
 		array(
 			'path' => 'projet_de_courrier', 
 			'label' => 'Projets de courrier', 
-			'icon' => '<i class="material-icons ">border_color</i>','submenu' => array(
+			'icon' => '<i class="material-icons ">border_color</i>',
+'submenu' => array(
 		array(
 			'path' => 'projet_de_courrier', 
 			'label' => 'Mes projets de courrier', 

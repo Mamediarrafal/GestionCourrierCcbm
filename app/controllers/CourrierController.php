@@ -643,6 +643,117 @@ $db->insert("evenement", $table_data);
 	}
 
 	/**
+     * List page records for Courriers par Direction
+     * @param $fieldname (filter record by a field) 
+     * @param $fieldvalue (filter field value)
+     * @return BaseView
+     */
+	function list_par_direction($fieldname = null , $fieldvalue = null){
+		$request = $this->request;
+		$db = $this->GetModel();
+		$tablename = $this->tablename;
+		$fields = array("courrier.idcourrier",
+			"courrier.reference_courrier",
+			"courrier.date_courrier",
+			"courrier.date_reception",
+			"courrier.numero_courrier",
+			"courrier.date_saisie",
+			"expediteur.expediteur AS expediteur_nom",
+			"courrier.intitule",
+			"courrier.objet",
+			"courrier.fichier",
+			"courrier.etat",
+			"etat.etat AS etat_etat",
+			"'Courriers par Direction' AS view_mode");
+		$pagination = $this->get_pagination(1000); // get current pagination e.g array(page_number, page_limit)
+		//search table record
+		if(!empty($request->search)){
+			$text = trim($request->search); 
+			$search_condition = "(
+				courrier.idcourrier LIKE ? OR 
+				courrier.reference_courrier LIKE ? OR 
+				courrier.date_courrier LIKE ? OR 
+				courrier.date_reception LIKE ? OR 
+				courrier.numero_courrier LIKE ? OR 
+				courrier.date_saisie LIKE ? OR 
+				courrier.expediteur LIKE ? OR 
+				courrier.intitule LIKE ? OR 
+				courrier.objet LIKE ? OR 
+				courrier.fichier LIKE ? OR 
+				courrier.sens LIKE ? OR 
+				courrier.nature LIKE ? OR 
+				courrier.date_deleted LIKE ? OR 
+				courrier.is_deleted LIKE ? OR 
+				courrier.etat LIKE ? OR 
+				etat.idetat LIKE ? OR 
+				etat.etat LIKE ? OR 
+				droit_lister.iddroit_lister LIKE ? OR 
+				droit_lister.roles LIKE ? OR 
+				droit_lister.etat_courrier LIKE ?
+			)";
+			$search_params = array(
+				"%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%"
+			);
+			//setting search conditions
+			$db->where($search_condition, $search_params);
+			 //template to use when ajax search
+			$this->view->search_template = "courrier/search.php";
+		}
+
+		$db->join("etat", "courrier.etat = etat.idetat", "INNER");
+		$db->join("expediteur", "courrier.expediteur = expediteur.idexpediteur", "LEFT");
+		$db->join("imputation", "courrier.idcourrier = imputation.idcourrier", "INNER");
+		$db->join("user", "imputation.iduser = user.iduser", "INNER");
+		$db->where("courrier.etat <> 6");
+		if(USER_ROLE != 1 && USER_ROLE != 33){
+			$db->where("user.direction", get_active_user('direction'));
+		}
+		if(!empty($request->orderby)){
+			$orderby = $request->orderby;
+			$ordertype = (!empty($request->ordertype) ? $request->ordertype : ORDER_TYPE);
+			$db->orderBy($orderby, $ordertype);
+		}
+		else{
+			$db->orderBy("courrier.idcourrier", "DESC");
+		}
+		$db->groupBy("courrier.idcourrier");
+		if($fieldname){
+			$db->where($fieldname , $fieldvalue); //filter by a single field name
+		}
+		if(!empty($request->courrier_etat)){
+			$val = $request->courrier_etat;
+			$db->where("courrier.etat", $val , "=");
+		}
+		if(!empty($request->courrier_expediteur)){
+			$val = $request->courrier_expediteur;
+			$db->where("courrier.expediteur", $val , "=");
+		}
+		$tc = $db->withTotalCount();
+		$records = $db->get($tablename, $pagination, $fields);
+		$records_count = count($records);
+		$total_records = intval($tc->totalCount);
+		$page_limit = $pagination[1];
+		$total_pages = ceil($total_records / $page_limit);
+		if(	!empty($records)){
+			foreach($records as &$record){
+				$record['date_courrier'] = format_date($record['date_courrier'],'d-m-Y');
+				$record['date_reception'] = format_date($record['date_reception'],'d-m-Y');
+				$record['date_saisie'] = format_date($record['date_saisie'],'d-m-Y');
+			}
+		}
+		$data = new stdClass;
+		$data->records = $records;
+		$data->record_count = $records_count;
+		$data->total_records = $total_records;
+		$data->total_page = $total_pages;
+		if($db->getLastError()){
+			$this->set_page_error();
+		}
+		$page_title = $this->view->page_title = get_lang('courriers_par_direction');
+		$this->render_view("courrier/list_par_direction.php", $data); //render the full page
+	}
+
+	/**
      * Apply hierarchical filtering based on user level
      * @param $db Database object
      * @param $request Request object

@@ -675,4 +675,5 @@ $db->insert("evenement", $table_data);
 		$page_title = $this->view->page_title = get_lang('ajouter_un_nouveau');
 		$this->render_view("imputation/reimputer.php");
 	}
+
 }
