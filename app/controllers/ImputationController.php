@@ -80,9 +80,9 @@ class ImputationController extends SecureController{
 			$db->orderBy("imputation.idimputation", ORDER_TYPE);
 		}
 		$db->where("(
-(  (".USER_ROLE."=4 ) AND  imputation.idcourrier=".$idco." AND  imputation.niveau='".(get_active_user('niveau_imputation')+1)."')
+(  (".USER_ROLE."=4 ) AND  imputation.idcourrier=".$idco." AND  imputation.niveau='".(get_active_user('niveau_imputation')+1)."' AND imputation.iduser = ".USER_ID.")
 OR (".USER_ROLE."=6 AND  imputation.idcourrier=".$idco.")
-OR (".USER_ROLE."=5 AND  imputation.idcourrier=".$idco."  AND  imputation.niveau='".(get_active_user('niveau_imputation')+1)."')
+OR (".USER_ROLE."=5 AND  imputation.idcourrier=".$idco."  AND  imputation.niveau='".(get_active_user('niveau_imputation')+1)."' AND imputation.iduser = ".USER_ID.")
 )");
 		if($fieldname){
 			$db->where($fieldname , $fieldvalue); //filter by a single field name
@@ -456,7 +456,7 @@ $db->insert("evenement", $table_data);
 		}
 		$db->where("
 (
-    ('".USER_ROLE."'=4 AND  (imputation.origine='".USER_ID."') AND (imputation.etat_traitement <3 OR imputation.etat_traitement=6 OR imputation.etat_traitement=4 )   AND infos_courrier.etat=4)
+    ('".USER_ROLE."'=4 AND  (imputation.iduser='".USER_ID."') AND (imputation.etat_traitement <3 OR imputation.etat_traitement=6 OR imputation.etat_traitement=4 )   AND infos_courrier.etat=4)
     OR
     (
        ( '".USER_ROLE."'=5 AND

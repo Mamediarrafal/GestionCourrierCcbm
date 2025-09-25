@@ -520,10 +520,13 @@ function human_datetime($date)
 /**
  * returns true if $needle is a substring of $haystack
  * @return  bool
+ * Note: This function is available natively in PHP 8.0+
  */
-function str_contains($needle, $haystack)
-{
-	return strpos($haystack, $needle) !== false;
+if (!function_exists('str_contains')) {
+	function str_contains($needle, $haystack)
+	{
+		return strpos($haystack, $needle) !== false;
+	}
 }
 /**
  * Approximate to nearest decimal points
