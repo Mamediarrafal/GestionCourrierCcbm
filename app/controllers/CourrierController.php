@@ -728,10 +728,6 @@ $db->insert("evenement", $table_data);
 			$val = $request->courrier_expediteur;
 			$db->where("courrier.expediteur", $val , "=");
 		}
-		if(!empty($request->courrier_division)){
-			$val = $request->courrier_division;
-			$db->where("courrier.division", $val , "=");
-		}
 		$tc = $db->withTotalCount();
 		$records = $db->get($tablename, $pagination, $fields);
 		$records_count = count($records);
@@ -744,10 +740,6 @@ $db->insert("evenement", $table_data);
 				$record['date_reception'] = format_date($record['date_reception'],'d-m-Y');
 				$record['date_saisie'] = format_date($record['date_saisie'],'d-m-Y');
 			}
-		}
-		if(!empty($request->courrier_division)){
-			$division_label = $db->getOne("division", "division", array("iddivision" => $request->courrier_division));
-			$request->courrier_divisionlabel = $division_label['division'];
 		}
 		$data = new stdClass;
 		$data->records = $records;

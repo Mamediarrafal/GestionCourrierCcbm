@@ -69,7 +69,7 @@ class SharedController extends BaseController{
      */
 	function user_division_option_list($lookup_direction){
 		$db = $this->GetModel();
-		$sqltext = "SELECT  DISTINCT iddivision AS value,division AS label FROM division WHERE direction= ? ORDER BY iddivision" ;
+		$sqltext = "SELECT  DISTINCT division AS value,division AS label FROM division WHERE direction= ? ORDER BY division" ;
 		$queryparams = array($lookup_direction);
 		$arr = $db->rawQuery($sqltext, $queryparams);
 		return $arr;
