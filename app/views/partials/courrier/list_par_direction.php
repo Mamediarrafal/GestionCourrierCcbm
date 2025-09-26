@@ -141,6 +141,29 @@ $show_pagination = $this->show_pagination;
                                     </select>
                                 </div>
                             </div>
+                            <div class="card mb-3">
+                                <div class="card-header h4 h4"><h5>Division</h5></div>
+                                <div class="p-2">
+                                    <select   name="courrier_division" class="form-control custom ">
+                                        <option value=""><?php print_lang('s_lectionnez_une_valeur'); ?></option>
+                                        <?php 
+                                        $courrier_division_options = $comp_model -> user_division_option_list(get_active_user('direction'));
+                                        if(!empty($courrier_division_options)){
+                                        foreach($courrier_division_options as $option){
+                                        $value = (!empty($option['value']) ? $option['value'] : null);
+                                        $label = (!empty($option['label']) ? $option['label'] : $value);
+                                        $selected = $this->set_field_selected('courrier_division',$value);
+                                        ?>
+                                        <option <?php echo $selected; ?> value="<?php echo $value; ?>">
+                                            <?php echo $label; ?>
+                                        </option>
+                                        <?php
+                                        }
+                                        }
+                                        ?>
+                                    </select>
+                                </div>
+                            </div>
                             <hr />
                             <div class="form-group text-center">
                                 <button class="btn btn-primary">Filter</button>
@@ -184,6 +207,27 @@ $show_pagination = $this->show_pagination;
                                 echo get_value('courrier_expediteur');
                                 }
                                 $remove_link = unset_get_value('courrier_expediteur', $this->route->page_url);
+                                ?>
+                                <a href="<?php print_link($remove_link); ?>" class="close-btn">
+                                    &times;
+                                </a>
+                            </div>
+                            <?php
+                            }
+                            ?>
+                            <?php
+                            if(!empty(get_value('courrier_division'))){
+                            ?>
+                            <div class="filter-chip card bg-light">
+                                <b>Courrier Division :</b> 
+                                <?php 
+                                if(get_value('courrier_divisionlabel')){
+                                echo get_value('courrier_divisionlabel');
+                                }
+                                else{
+                                echo get_value('courrier_division');
+                                }
+                                $remove_link = unset_get_value('courrier_division', $this->route->page_url);
                                 ?>
                                 <a href="<?php print_link($remove_link); ?>" class="close-btn">
                                     &times;

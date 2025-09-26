@@ -212,36 +212,41 @@ OR (".USER_ROLE."=5 AND  imputation.idcourrier=".$idco."  AND  imputation.niveau
 			$this->filter_vals = true; //set whether to remove empty fields
 			$modeldata = $this->modeldata = $this->validate_form($postdata);
 			$modeldata['origine'] = USER_ID;
+			$division = $modeldata['division'] ?? null;
+			unset($modeldata['division']);
 			if($this->validated()){
 				$rec_id = $this->rec_id = $db->insert($tablename, $modeldata);
 				if($rec_id){
 		# Statement to execute after adding record
 		/////////// ACTUALISER ETAT DU COURRIER
-$et = 4;
-$table_data = array(
-    "etat" =>  $et
-);
-$db->where("idcourrier", $modeldata['idcourrier']);
-$bool = $db->update("courrier", $table_data);
-//////////
-$db->where("idcourrier", $modeldata['idcourrier']);
-$num = $db->getValue("courrier", "numero_courrier");
-$db->where("idcourrier", $modeldata['idcourrier']);
-$refc = $db->getValue("courrier", "reference_courrier");
-$db->where("idcourrier", $modeldata['idcourrier']);
-$inti = $db->getValue("courrier", "intitule");
-/////////////////////
-$today  = datetime_now();
-$action = "Imputation courrier numéro  : ".$num." intitulé :".$inti;  
-$table_data = array(
-    "userid" => get_active_user('iduser'),
-    "numero_courrier" => $num,
-    "reference_courrier" => $refc,    
-    "destinataire" =>  $modeldata['iduser'],
-    "idcourrier" => $modeldata['idcourrier'],
-    "action" => $action
-);
-$db->insert("evenement", $table_data);
+		$et = 4;
+		$table_data = array(
+		    "etat" =>  $et
+		);
+		$db->where("idcourrier", $modeldata['idcourrier']);
+		$bool = $db->update("courrier", $table_data);
+		//////////
+		$db->where("idcourrier", $modeldata['idcourrier']);
+		$num = $db->getValue("courrier", "numero_courrier");
+		$db->where("idcourrier", $modeldata['idcourrier']);
+		$refc = $db->getValue("courrier", "reference_courrier");
+		$db->where("idcourrier", $modeldata['idcourrier']);
+		$inti = $db->getValue("courrier", "intitule");
+		/////////////////////
+		// Temporairement commenté pour éviter l'erreur - ajouter la colonne 'division' à 'courrier' après
+		// $db->where("idcourrier", $modeldata['idcourrier']);
+		// $db->update("courrier", array("division" => $division));
+		$today  = datetime_now();
+		$action = "Imputation courrier numéro  : ".$num." intitulé :".$inti;  
+		$table_data = array(
+		    "userid" => get_active_user('iduser'),
+		    "numero_courrier" => $num,
+		    "reference_courrier" => $refc,    
+		    "destinataire" =>  $modeldata['iduser'],
+		    "idcourrier" => $modeldata['idcourrier'],
+		    "action" => $action
+		);
+		$db->insert("evenement", $table_data);
 //query the database and return a single field value
 //////////////// NOTIFICATION PAR MAIL
   $mailer   = new Mailer;
@@ -272,13 +277,14 @@ $to = $db->getValue("user", "emailuser");
 		$this->rec_id = $rec_id;
 		$tablename = $this->tablename;
 		 //editable fields
-		$fields = $this->fields = array("idimputation","date_imputation","date_limite_traite","delai_traitement","idcourrier","iduser","ftraite","instruction","niveau_de_priorite","etat_traitement","niveau");
+		$fields = $this->fields = array("idimputation","date_imputation","date_limite_traite","delai_traitement","idcourrier","iduser","division","ftraite","instruction","niveau_de_priorite","etat_traitement","niveau");
 		if($formdata){
 			$postdata = $this->format_request_data($formdata);
 			$this->rules_array = array(
 				'date_imputation' => 'required',
 				'delai_traitement' => 'required',
 				'iduser' => 'required',
+				'division' => 'required',
 				'niveau_de_priorite' => 'required',
 				'etat_traitement' => 'required',
 			);
@@ -288,6 +294,7 @@ $to = $db->getValue("user", "emailuser");
 				'delai_traitement' => 'sanitize_string',
 				'idcourrier' => 'sanitize_string',
 				'iduser' => 'sanitize_string',
+				'division' => 'sanitize_string',
 				'ftraite' => 'sanitize_string',
 				'instruction' => 'sanitize_string',
 				'niveau_de_priorite' => 'sanitize_string',
@@ -609,12 +616,13 @@ if ($modeldata['etat_traitement']==3 and get_active_user('niveau_imputation')==1
 			$tablename = $this->tablename;
 			$request = $this->request;
 			//fillable fields
-			$fields = $this->fields = array("date_imputation","date_limite_traite","delai_traitement","idcourrier","iduser","instruction","niveau_de_priorite","etat_traitement","niveau","origine");
+			$fields = $this->fields = array("date_imputation","date_limite_traite","delai_traitement","idcourrier","iduser","division","instruction","niveau_de_priorite","etat_traitement","niveau","origine");
 			$postdata = $this->format_request_data($formdata);
 			$this->rules_array = array(
 				'date_imputation' => 'required',
 				'delai_traitement' => 'required',
 				'iduser' => 'required',
+				'division' => 'required',
 				'niveau_de_priorite' => 'required',
 				'etat_traitement' => 'required',
 			);
@@ -624,6 +632,7 @@ if ($modeldata['etat_traitement']==3 and get_active_user('niveau_imputation')==1
 				'delai_traitement' => 'sanitize_string',
 				'idcourrier' => 'sanitize_string',
 				'iduser' => 'sanitize_string',
+				'division' => 'sanitize_string',
 				'instruction' => 'sanitize_string',
 				'niveau_de_priorite' => 'sanitize_string',
 				'etat_traitement' => 'sanitize_string',
@@ -651,6 +660,8 @@ $refc = $db->getValue("courrier", "reference_courrier");
 $db->where("idcourrier", $modeldata['idcourrier']);
 $inti = $db->getValue("courrier", "intitule");
 /////////////////////
+$db->where("idcourrier", $modeldata['idcourrier']);
+$db->update("courrier", array("division" => $modeldata['division']));
 $today  = datetime_now();
 $action = "Imputation courrier numéro  : ".$num." intitulé :".$inti;  
 $table_data = array(
