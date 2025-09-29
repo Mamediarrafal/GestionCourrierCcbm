@@ -78,9 +78,41 @@ $redirect_to = $this->redirect_to;
                                                                     foreach($iduser_options as $option){
                                                                     $value = (!empty($option['value']) ? $option['value'] : null);
                                                                     $label = (!empty($option['label']) ? $option['label'] : $value);
+                                                                    $division = $option['division'] ?? '';
+                                                                    $direction = $option['direction'] ?? '';
                                                                     $selected = $this->set_field_selected('iduser',$value, "");
                                                                     ?>
-                                                                    <option <?php echo $selected; ?> value="<?php echo $value; ?>">
+                                                                    <option <?php echo $selected; ?> value="<?php echo $value; ?>" data-division="<?php echo $division; ?>" data-direction="<?php echo $direction; ?>">
+                                                                        <?php echo $label; ?>
+                                                                    </option>
+                                                                    <?php
+                                                                    }
+                                                                    }
+                                                                    ?>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group ">
+                                                    <div class="row">
+                                                        <div class="col-sm-4">
+                                                            <label class="control-label" for="division"><?php print_lang('division'); ?> <span class="text-danger">*</span></label>
+                                                        </div>
+                                                        <div class="col-sm-8">
+                                                            <div class="">
+                                                                <select required=""  id="ctrl-division" name="division"  placeholder="<?php print_lang('s_lectionnez_une_valeur'); ?>"    class="custom-select" >
+                                                                    <option value=""><?php print_lang('s_lectionnez_une_valeur'); ?></option>
+                                                                    <?php 
+                                                                    $division_options = $comp_model -> courrier_courrierdivision_option_list();
+                                                                    if(!empty($division_options)){
+                                                                    foreach($division_options as $option){
+                                                                    $value = (!empty($option['value']) ? $option['value'] : null);
+                                                                    $label = (!empty($option['label']) ? $option['label'] : $value);
+                                                                    $direction = $option['direction'] ?? '';
+                                                                    $selected = $this->set_field_selected('division',$value, "");
+                                                                    ?>
+                                                                    <option <?php echo $selected; ?> value="<?php echo $value; ?>" data-direction="<?php echo $direction; ?>">
                                                                         <?php echo $label; ?>
                                                                     </option>
                                                                     <?php
@@ -189,6 +221,60 @@ $redirect_to = $this->redirect_to;
                                                     </button>
                                                 </div>
                                             </form>
+                                            <script>
+                                                document.addEventListener('DOMContentLoaded', function() {
+                                                    const userSelect = document.getElementById('ctrl-iduser');
+                                                    const divisionSelect = document.getElementById('ctrl-division');
+                                                    
+                                                    function updateDivision() {
+                                                        // Reset division select
+                                                        divisionSelect.value = '';
+                                                        
+                                                        if (userSelect.selectedIndex > 0) {
+                                                            const selectedUserOption = userSelect.options[userSelect.selectedIndex];
+                                                            const userDivision = selectedUserOption.getAttribute('data-division');
+                                                            const userDirection = selectedUserOption.getAttribute('data-direction');
+                                                            
+                                                            // Filter divisions by user's direction if available
+                                                            if (userDirection) {
+                                                                for (let i = 0; i < divisionSelect.options.length; i++) {
+                                                                    const option = divisionSelect.options[i];
+                                                                    if (option.value === '') {
+                                                                        option.style.display = 'block'; // Keep the placeholder
+                                                                    } else {
+                                                                        const optionDirection = option.getAttribute('data-direction');
+                                                                        if (optionDirection === userDirection) {
+                                                                            option.style.display = 'block';
+                                                                        } else {
+                                                                            option.style.display = 'none';
+                                                                        }
+                                                                    }
+                                                                }
+                                                            } else {
+                                                                // If no direction filter, show all
+                                                                for (let i = 0; i < divisionSelect.options.length; i++) {
+                                                                    divisionSelect.options[i].style.display = 'block';
+                                                                }
+                                                            }
+                                                            
+                                                            // Set the division if it matches
+                                                            if (userDivision && divisionSelect.querySelector(`option[value="${userDivision}"][style="display: block;"]`)) {
+                                                                divisionSelect.value = userDivision;
+                                                            }
+                                                        } else {
+                                                            // Show all divisions if no user selected
+                                                            for (let i = 0; i < divisionSelect.options.length; i++) {
+                                                                divisionSelect.options[i].style.display = 'block';
+                                                            }
+                                                        }
+                                                    }
+                                                    
+                                                    userSelect.addEventListener('change', updateDivision);
+                                                    
+                                                    // Trigger on load if pre-selected
+                                                    updateDivision();
+                                                });
+                                            </script>
                                         </div>
                                     </div>
                                 </div>

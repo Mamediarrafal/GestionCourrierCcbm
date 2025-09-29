@@ -996,3 +996,19 @@ function is_ajax()
 {
 	return isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest';
 }
+
+/**
+ * Get ID of the chef (niveau_imputation=1, same direction as active user)
+ * @param $db Database model
+ * @return int|null ID user or null if not found
+ */
+function get_chef_id($db)
+{
+    $direction = get_active_user('direction');
+    if (empty($direction)) return null;
+    $db->where('niveau_imputation', 1);
+    $db->where('direction', $direction);
+    $db->where('status', 1); // Active users only
+    $db->orderBy('iduser', 'ASC'); // Get first matching
+    return $db->getValue('user', 'iduser');
+}

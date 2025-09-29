@@ -28,6 +28,12 @@ class Menu{
 		),
 		
 		array(
+			'path' => 'courrier/traitement', 
+			'label' => 'Traitement Courriers', 
+			'icon' => '<i class="material-icons">build</i>'
+		),
+		
+		array(
 			'path' => 'user', 
 			'label' => 'Gestion des utilisateurs', 
 			'icon' => '<i class="material-icons ">perm_identity</i>'
@@ -52,14 +58,20 @@ class Menu{
 		),
 		
 		array(
-			'path' => 'courrier/recherche', 
-			'label' => 'Recherche', 
+			'path' => 'courrier/recherche',
+			'label' => 'Recherche',
 			'icon' => '<i class="material-icons ">gps_not_fixed</i>'
 		),
-		
+
 		array(
-			'path' => 'evenement', 
-			'label' => 'Suivi des évènements', 
+			'path' => 'courrier/archives',
+			'label' => 'Archives',
+			'icon' => '<i class="material-icons ">archive</i>'
+		),
+
+		array(
+			'path' => 'evenement',
+			'label' => 'Suivi des évènements',
 			'icon' => '<i class="material-icons ">visibility</i>'
 		),
 		

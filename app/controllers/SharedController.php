@@ -69,7 +69,7 @@ class SharedController extends BaseController{
      */
 	function user_division_option_list($lookup_direction){
 		$db = $this->GetModel();
-		$sqltext = "SELECT  DISTINCT iddivision AS value,division AS label FROM division WHERE direction= ? ORDER BY iddivision" ;
+		$sqltext = "SELECT  DISTINCT division AS value,division AS label FROM division WHERE direction= ? ORDER BY division" ;
 		$queryparams = array($lookup_direction);
 		$arr = $db->rawQuery($sqltext, $queryparams);
 		return $arr;
@@ -212,10 +212,10 @@ class SharedController extends BaseController{
 		$db = $this->GetModel();
 		// Modification : Ajouter l'admin (USER_ROLE == 1) pour voir tous les utilisateurs
 		if(USER_ROLE == 1){
-			$sqltext = "SELECT DISTINCT iduser AS value, identification AS label FROM user ORDER BY identification ASC";
+			$sqltext = "SELECT DISTINCT iduser AS value, identification AS label, division AS division, direction AS direction FROM user ORDER BY identification ASC";
 			$queryparams = null;
 		} else {
-			$sqltext = "SELECT DISTINCT iduser AS value,identification AS label FROM user where 
+			$sqltext = "SELECT DISTINCT iduser AS value,identification AS label, division AS division, direction AS direction FROM user where 
   (
   ((".USER_ROLE."= 4 OR ".USER_ROLE."= 33 ) AND niveau_imputation= 1 and iduser NOT IN (select iduser from imputation where idcourrier= ? and (etat_traitement=1 OR etat_traitement=6) ))
     OR
@@ -554,6 +554,18 @@ class SharedController extends BaseController{
 			}
 		}
 
+		return $arr;
+	}
+
+	/**
+     * courrier_courrierdivision_option_list Model Action
+     * @return array
+     */
+	function courrier_courrierdivision_option_list(){
+		$db = $this->GetModel();
+		$sqltext = "SELECT  DISTINCT iddivision AS value,division AS label, direction AS direction FROM division ORDER BY division";
+		$queryparams = null;
+		$arr = $db->rawQuery($sqltext, $queryparams);
 		return $arr;
 	}
 

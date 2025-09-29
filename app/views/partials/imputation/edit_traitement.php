@@ -134,8 +134,35 @@ $redirect_to = $this->redirect_to;
                                                 <?php print_lang('r_viser'); ?>
                                                 <i class="material-icons">send</i>
                                             </button>
+                                            <button class="btn btn-secondary" type="button" id="transmettre-btn">
+                                                <?php print_lang('transmettre_avec_imputation'); ?>
+                                                <i class="material-icons">forward</i>
+                                            </button>
                                         </div>
                                     </form>
+                                    <script>
+                                    $('#transmettre-btn').click(function(){
+                                        var idcourrier = $('#ctrl-idcourrier').val();
+                                        $.ajax({
+                                            url: '<?php print_link("courrier/transmettre_avec_imputation/" + idcourrier); ?>',
+                                            type: 'POST',
+                                            data: {
+                                                iduser: $('#ctrl-iduser').val(), // destinataire
+                                                fichier: $('#ctrl-ftraite').val(), // fichier traité
+                                                commentaires: $('#ctrl-instruction').val() // instructions
+                                            },
+                                            success: function(response){
+                                                var res = JSON.parse(response);
+                                                if(res.success){
+                                                    alert(res.message);
+                                                    window.location.reload();
+                                                } else {
+                                                    alert(res.message);
+                                                }
+                                            }
+                                        });
+                                    });
+                                    </script>
                                 </div>
                             </div>
                         </div>
