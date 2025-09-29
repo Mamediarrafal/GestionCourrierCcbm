@@ -573,6 +573,61 @@ if ($modeldata['etat_traitement']==3 and get_active_user('niveau_imputation')==1
     $db->where("idcourrier", $modeldata['idcourrier']);
     $bool = $db->update("imputation", $table_data);
 }
+
+// Auto-retour au chef si niveau 2 termine avec instructions
+if ($modeldata['etat_traitement'] == 3 && get_active_user('niveau_imputation') == 2 && !empty($modeldata['instruction'])) {
+    // Get original imputation to check compteur_retours
+    $db->where('idimputation', $rec_id);
+    $original_imput = $db->getOne('imputation', array('compteur_retours'));
+    if ($original_imput && $original_imput['compteur_retours'] < 3) {
+        $chef_id = get_chef_id($db);
+        if ($chef_id) {
+            // Create new imputation for chef
+            $new_imput_data = array(
+                'date_imputation' => datetime_now(),
+                'idcourrier' => $modeldata['idcourrier'],
+                'iduser' => $chef_id,
+                'etat_traitement' => 4, // À valider
+                'instruction' => 'Retour pour validation : ' . $modeldata['instruction'],
+                'niveau' => 1,
+                'origine' => USER_ID,
+                'compteur_retours' => 0,
+                'delai_traitement' => 7, // Default 7 days, adjust as needed
+                'niveau_de_priorite' => 1 // Default priority
+            );
+            $new_rec_id = $db->insert('imputation', $new_imput_data);
+
+            if ($new_rec_id) {
+                // Increment compteur on original
+                $db->where('idimputation', $rec_id);
+                $db->update('imputation', array('compteur_retours' => $original_imput['compteur_retours'] + 1));
+
+                // Update courrier etat to 4 (En révision)
+                $db->where('idcourrier', $modeldata['idcourrier']);
+                $db->update('courrier', array('etat' => 4));
+
+                // Email to chef
+                $mailer = new Mailer();
+                $db->where('iduser', $chef_id);
+                $chef_email = $db->getValue('user', 'emailuser');
+                if ($chef_email) {
+                    $mailer->send_mail($chef_email, "Retour pour validation", "Bonjour,<br> Un courrier traité nécessite votre validation : [Lien vers traitement_imputation].<br>Cordialement<br>SOFT COURRIER");
+                }
+
+                // Log
+                $retour_action = "Retour automatique au chef pour validation sur courrier numéro : " . $num . " intitulé : " . $inti;
+                $retour_table_data = array(
+                    "userid" => USER_ID,
+                    "numero_courrier" => $num,
+                    "reference_courrier" => $refc,
+                    "idcourrier" => $modeldata['idcourrier'],
+                    "action" => $retour_action
+                );
+                $db->insert("evenement", $retour_table_data);
+            }
+        }
+    }
+}
 		# End of after update statement
 					$this->set_flash_msg(get_lang('enregistrement_mis_jour_avec_succ_s'), "success");
 					return $this->redirect("imputation/traitement_imputation");

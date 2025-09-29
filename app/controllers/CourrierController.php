@@ -664,6 +664,13 @@ $db->insert("evenement", $table_data);
 			"courrier.fichier",
 			"courrier.etat",
 			"etat.etat AS etat_etat",
+			"imputation.date_imputation",
+			"imputation.delai_traitement",
+			"imputation.date_limite_traite",
+			"etat_imputation.etat_imputation AS etat_traitement_etat",
+			"instructions.instruction AS instructions_instruction",
+			"niveau_de_priorite.niveau_de_priorite AS priorite_niveau",
+			"imputation.idimputation",
 			"'Courriers par Direction' AS view_mode");
 		$pagination = $this->get_pagination(1000); // get current pagination e.g array(page_number, page_limit)
 		//search table record
@@ -689,10 +696,17 @@ $db->insert("evenement", $table_data);
 				etat.etat LIKE ? OR 
 				droit_lister.iddroit_lister LIKE ? OR 
 				droit_lister.roles LIKE ? OR 
-				droit_lister.etat_courrier LIKE ?
+				droit_lister.etat_courrier LIKE ? OR
+				imputation.date_imputation LIKE ? OR
+				imputation.delai_traitement LIKE ? OR
+				imputation.date_limite_traite LIKE ? OR
+				etat_imputation.etat_imputation LIKE ? OR
+				instructions.instruction LIKE ? OR
+				niveau_de_priorite.niveau_de_priorite LIKE ? OR
+				imputation.idimputation LIKE ?
 			)";
 			$search_params = array(
-				"%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%"
+				"%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%"
 			);
 			//setting search conditions
 			$db->where($search_condition, $search_params);
@@ -700,13 +714,178 @@ $db->insert("evenement", $table_data);
 			$this->view->search_template = "courrier/search.php";
 		}
 
+		// Appliquer le filtrage hiérarchique selon le niveau de l'utilisateur
+		$this->applyHierarchicalFiltering($db, $request);
+
 		$db->join("etat", "courrier.etat = etat.idetat", "INNER");
 		$db->join("expediteur", "courrier.expediteur = expediteur.idexpediteur", "LEFT");
-		$db->join("imputation", "courrier.idcourrier = imputation.idcourrier", "INNER");
-		$db->join("user", "imputation.iduser = user.iduser", "INNER");
+		$db->join("imputation", "courrier.idcourrier = imputation.idcourrier", "LEFT");
+		$db->join("user", "imputation.iduser = user.iduser", "LEFT");
+		$db->join("etat_imputation", "imputation.etat_traitement = etat_imputation.idetatimputation", "LEFT");
+		$db->join("instructions", "imputation.instruction = instructions.idinst", "LEFT");
+		$db->join("niveau_de_priorite", "imputation.niveau_de_priorite = niveau_de_priorite.idniveau", "LEFT");
 		$db->where("courrier.etat <> 6");
-		if(USER_ROLE != 1 && USER_ROLE != 33){
-			$db->where("user.direction", get_active_user('direction'));
+		if(!empty($request->orderby)){
+			$orderby = $request->orderby;
+			$ordertype = (!empty($request->ordertype) ? $request->ordertype : ORDER_TYPE);
+			$db->orderBy($orderby, $ordertype);
+		}
+		else{
+			$db->orderBy("courrier.idcourrier", "DESC");
+		}
+		$db->groupBy("courrier.idcourrier");
+		if($fieldname){
+			$db->where($fieldname , $fieldvalue); //filter by a single field name
+		}
+		if(!empty($request->courrier_etat)){
+			$val = $request->courrier_etat;
+			$db->where("courrier.etat", $val , "=");
+		}
+		if(!empty($request->courrier_expediteur)){
+			$val = $request->courrier_expediteur;
+			$db->where("courrier.expediteur", $val , "=");
+		}
+		if(!empty($request->courrier_division)){
+			$val = $request->courrier_division;
+			$db->where("courrier.division", $val , "=");
+		}
+		if(!empty($request->imputation_date_imputation)){
+			$vals = explode("-to-", str_replace(" ", "", $request->imputation_date_imputation));
+			$startdate = $vals[0];
+			$enddate = $vals[1];
+			$db->where("imputation.date_imputation BETWEEN '$startdate' AND '$enddate'");
+		}
+		if(!empty($request->imputation_etat_traitement)){
+			$val = $request->imputation_etat_traitement;
+			$db->where("imputation.etat_traitement", $val , "=");
+		}
+		if(!empty($request->imputation_niveau_de_priorite)){
+			$val = $request->imputation_niveau_de_priorite;
+			$db->where("imputation.niveau_de_priorite", $val , "=");
+		}
+		$tc = $db->withTotalCount();
+		$records = $db->get($tablename, $pagination, $fields);
+		$records_count = count($records);
+		$total_records = intval($tc->totalCount);
+		$page_limit = $pagination[1];
+		$total_pages = ceil($total_records / $page_limit);
+		if(	!empty($records)){
+			foreach($records as &$record){
+				$record['date_courrier'] = format_date($record['date_courrier'],'d-m-Y');
+				$record['date_reception'] = format_date($record['date_reception'],'d-m-Y');
+				$record['date_saisie'] = format_date($record['date_saisie'],'d-m-Y');
+				if(!empty($record['date_imputation'])) {
+					$record['date_imputation'] = format_date($record['date_imputation'],'d-m-Y');
+				}
+				if(!empty($record['date_limite_traite'])) {
+					$record['date_limite_traite'] = format_date($record['date_limite_traite'],'d-m-Y');
+				}
+			}
+		}
+		$data = new stdClass;
+		$data->records = $records;
+		$data->record_count = $records_count;
+		$data->total_records = $total_records;
+		$data->total_page = $total_pages;
+		if($db->getLastError()){
+			$this->set_page_error();
+		}
+		$page_title = $this->view->page_title = get_lang('courriers_par_direction');
+		$this->render_view("courrier/list_par_direction.php", $data); //render the full page
+	}
+
+	/**
+     * List page records for Traitement Courriers (for Directeur Général)
+     * Filter for etat=5 (pending processing), hierarchical filtering
+     * @param $fieldname (filter record by a field)
+     * @param $fieldvalue (filter field value)
+     * @return BaseView
+     */
+	function traitement($fieldname = null , $fieldvalue = null){
+		$request = $this->request;
+		$db = $this->GetModel();
+		$tablename = $this->tablename;
+		$fields = array("courrier.idcourrier",
+			"courrier.reference_courrier",
+			"courrier.date_courrier",
+			"courrier.date_reception",
+			"courrier.numero_courrier",
+			"courrier.date_saisie",
+			"expediteur.expediteur AS expediteur_nom",
+			"courrier.intitule",
+			"courrier.objet",
+			"courrier.fichier",
+			"courrier.etat",
+			"etat.etat AS etat_etat",
+			"imputation.date_imputation",
+			"imputation.delai_traitement",
+			"imputation.date_limite_traite",
+			"etat_imputation.etat_imputation AS etat_traitement_etat",
+			"instructions.instruction AS instructions_instruction",
+			"niveau_de_priorite.niveau_de_priorite AS priorite_niveau",
+			"imputation.idimputation",
+			"'Traitement Courriers' AS view_mode");
+		$pagination = $this->get_pagination(1000); // get current pagination e.g array(page_number, page_limit)
+		//search table record
+		if(!empty($request->search)){
+			$text = trim($request->search);
+			$search_condition = "(
+				courrier.idcourrier LIKE ? OR 
+				courrier.reference_courrier LIKE ? OR 
+				courrier.date_courrier LIKE ? OR 
+				courrier.date_reception LIKE ? OR 
+				courrier.numero_courrier LIKE ? OR 
+				courrier.date_saisie LIKE ? OR 
+				courrier.expediteur LIKE ? OR 
+				courrier.intitule LIKE ? OR 
+				courrier.objet LIKE ? OR 
+				courrier.fichier LIKE ? OR 
+				courrier.sens LIKE ? OR 
+				courrier.nature LIKE ? OR 
+				courrier.date_deleted LIKE ? OR 
+				courrier.is_deleted LIKE ? OR 
+				courrier.etat LIKE ? OR 
+				etat.idetat LIKE ? OR 
+				etat.etat LIKE ? OR 
+				droit_lister.iddroit_lister LIKE ? OR 
+				droit_lister.roles LIKE ? OR 
+				droit_lister.etat_courrier LIKE ? OR
+				imputation.date_imputation LIKE ? OR
+				imputation.delai_traitement LIKE ? OR
+				imputation.date_limite_traite LIKE ? OR
+				etat_imputation.etat_imputation LIKE ? OR
+				instructions.instruction LIKE ? OR
+				niveau_de_priorite.niveau_de_priorite LIKE ? OR
+				imputation.idimputation LIKE ?
+			)";
+			$search_params = array(
+				"%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%"
+			);
+			//setting search conditions
+			$db->where($search_condition, $search_params);
+			 //template to use when ajax search
+			$this->view->search_template = "courrier/search.php";
+		}
+
+		// Appliquer le filtrage hiérarchique selon le niveau de l'utilisateur
+		$this->applyHierarchicalFiltering($db, $request);
+
+		$db->join("etat", "courrier.etat = etat.idetat", "INNER");
+		$db->join("expediteur", "courrier.expediteur = expediteur.idexpediteur", "LEFT");
+		$db->join("imputation", "courrier.idcourrier = imputation.idcourrier", "LEFT");
+		$db->join("user", "imputation.iduser = user.iduser", "LEFT");
+		$db->join("etat_imputation", "imputation.etat_traitement = etat_imputation.idetatimputation", "LEFT");
+		$db->join("instructions", "imputation.instruction = instructions.idinst", "LEFT");
+		$db->join("niveau_de_priorite", "imputation.niveau_de_priorite = niveau_de_priorite.idniveau", "LEFT");
+		$db->where("courrier.etat <> 6");
+		$db->where("courrier.etat IN (4,5)"); // En cours or pending processing for director
+		if(USER_ROLE == 1 || USER_ROLE == 33 || USER_ROLE == 5){
+			// For admin/director roles, show all
+		} else {
+			$user_direction = get_active_user('direction');
+			if($user_direction) {
+				$db->where("courrier.direction", $user_direction);
+			}
 		}
 		if(!empty($request->orderby)){
 			$orderby = $request->orderby;
@@ -728,6 +907,24 @@ $db->insert("evenement", $table_data);
 			$val = $request->courrier_expediteur;
 			$db->where("courrier.expediteur", $val , "=");
 		}
+		if(!empty($request->courrier_division)){
+			$val = $request->courrier_division;
+			$db->where("courrier.division", $val , "=");
+		}
+		if(!empty($request->imputation_date_imputation)){
+			$vals = explode("-to-", str_replace(" ", "", $request->imputation_date_imputation));
+			$startdate = $vals[0];
+			$enddate = $vals[1];
+			$db->where("imputation.date_imputation BETWEEN '$startdate' AND '$enddate'");
+		}
+		if(!empty($request->imputation_etat_traitement)){
+			$val = $request->imputation_etat_traitement;
+			$db->where("imputation.etat_traitement", $val , "=");
+		}
+		if(!empty($request->imputation_niveau_de_priorite)){
+			$val = $request->imputation_niveau_de_priorite;
+			$db->where("imputation.niveau_de_priorite", $val , "=");
+		}
 		$tc = $db->withTotalCount();
 		$records = $db->get($tablename, $pagination, $fields);
 		$records_count = count($records);
@@ -739,6 +936,12 @@ $db->insert("evenement", $table_data);
 				$record['date_courrier'] = format_date($record['date_courrier'],'d-m-Y');
 				$record['date_reception'] = format_date($record['date_reception'],'d-m-Y');
 				$record['date_saisie'] = format_date($record['date_saisie'],'d-m-Y');
+				if(!empty($record['date_imputation'])) {
+					$record['date_imputation'] = format_date($record['date_imputation'],'d-m-Y');
+				}
+				if(!empty($record['date_limite_traite'])) {
+					$record['date_limite_traite'] = format_date($record['date_limite_traite'],'d-m-Y');
+				}
 			}
 		}
 		$data = new stdClass;
@@ -749,8 +952,8 @@ $db->insert("evenement", $table_data);
 		if($db->getLastError()){
 			$this->set_page_error();
 		}
-		$page_title = $this->view->page_title = get_lang('courriers_par_direction');
-		$this->render_view("courrier/list_par_direction.php", $data); //render the full page
+		$page_title = $this->view->page_title = get_lang('traitement_courriers');
+		$this->render_view("courrier/traitement.php", $data); //render the full page
 	}
 
 	/**
@@ -938,5 +1141,208 @@ $db->insert("evenement", $table_data);
 		}
 
 		echo json_encode($response);
+	}
+
+	/**
+     * Transmettre avec imputation (après validation etat=5)
+     * @param $idcourrier ID du courrier
+     * @return JSON response
+     */
+	function transmettre_avec_imputation($idcourrier = null) {
+		if(!$idcourrier) {
+			$response = array('success' => false, 'message' => 'ID du courrier manquant');
+			echo json_encode($response);
+			return;
+		}
+
+		$db = $this->GetModel();
+		$formdata = $this->request->params; // Assume POST data
+
+		// Vérifier etat=5 et droits (niveau 1)
+		$db->where('idcourrier', $idcourrier);
+		$courrier = $db->getOne('courrier', array('idcourrier', 'numero_courrier', 'intitule', 'etat'));
+		if(!$courrier || $courrier['etat'] != 5 || get_active_user('niveau_imputation') != 1) {
+			$response = array('success' => false, 'message' => 'Courrier non éligible pour transmission');
+			echo json_encode($response);
+			return;
+		}
+
+		$destinataire_id = isset($formdata['iduser']) ? $formdata['iduser'] : null;
+		$fichier = isset($formdata['fichier']) ? $formdata['fichier'] : null;
+		$commentaires = isset($formdata['commentaires']) ? $formdata['commentaires'] : '';
+
+		if($destinataire_id) {
+			// Créer imputation pour destinataire (niveau 2)
+			$imput_data = array(
+				'date_imputation' => datetime_now(),
+				'idcourrier' => $idcourrier,
+				'iduser' => $destinataire_id,
+				'etat_traitement' => 1, // En attente
+				'instruction' => $commentaires,
+				'niveau' => 2,
+				'origine' => USER_ID,
+				'delai_traitement' => 7,
+				'niveau_de_priorite' => 1,
+				'compteur_retours' => 0
+			);
+			$db->insert('imputation', $imput_data);
+
+			// Créer transmission
+			$trans_data = array(
+				'idprojet' => $idcourrier, // Use idprojet as per table
+				'destinataire' => $destinataire_id, // destinataire
+				'fichier_soumis' => $fichier,
+				'commentaires' => $commentaires,
+				'etat_transmission' => 1, // Envoyé
+				'date_transmission' => datetime_now(),
+				'auteur' => USER_ID
+			);
+			$db->insert('transmission', $trans_data); // Assume table 'transmission'
+
+			// Update courrier etat=4 (en traitement)
+			$db->where('idcourrier', $idcourrier);
+			$db->update('courrier', array('etat' => 4));
+
+			// Email
+			$mailer = new Mailer();
+			$db->where('iduser', $destinataire_id);
+			$email = $db->getValue('user', 'emailuser');
+			if($email) {
+				$mailer->send_mail($email, "Transmission courrier", "Bonjour,<br> Courrier transmis pour traitement : [Lien].<br>Cordialement<br>SOFT COURRIER");
+			}
+
+			// Log
+			$action = "Transmission avec imputation du courrier numéro " . $courrier['numero_courrier'];
+			$table_data = array(
+				"userid" => USER_ID,
+				"numero_courrier" => $courrier['numero_courrier'],
+				"idcourrier" => $idcourrier,
+				"action" => $action
+			);
+			$db->insert("evenement", $table_data);
+
+			$response = array('success' => true, 'message' => 'Transmission et imputation créées');
+		} else {
+			// Archivage si pas de destinataire
+			$db->where('idcourrier', $idcourrier);
+			$db->update('courrier', array(
+				'etat' => 6,
+				'date_archivage' => datetime_now(),
+				'archive_par' => USER_ID
+			));
+
+			// Log archivage
+			$action = "Archivage final du courrier numéro " . $courrier['numero_courrier'];
+			$table_data = array(
+				"userid" => USER_ID,
+				"numero_courrier" => $courrier['numero_courrier'],
+				"idcourrier" => $idcourrier,
+				"action" => $action
+			);
+			$db->insert("evenement", $table_data);
+
+			$response = array('success' => true, 'message' => 'Courrier archivé');
+		}
+
+		echo json_encode($response);
+	}
+
+	/**
+     * List archived courriers (etat=6)
+     * @param $fieldname (filter record by a field)
+     * @param $fieldvalue (filter field value)
+     * @return BaseView
+     */
+	function archives($fieldname = null , $fieldvalue = null){
+		$request = $this->request;
+		$db = $this->GetModel();
+		$tablename = $this->tablename;
+		$fields = array("courrier.idcourrier",
+			"courrier.reference_courrier",
+		"courrier.date_courrier",
+			"courrier.date_reception",
+			"courrier.numero_courrier",
+			"courrier.date_saisie",
+			"expediteur.expediteur AS expediteur_nom",
+			"courrier.intitule",
+			"courrier.objet",
+			"courrier.fichier",
+			"courrier.etat",
+			"etat.etat AS etat_etat",
+			"courrier.date_archivage",
+			"courrier.archive_par");
+		$pagination = $this->get_pagination(1000); // get current pagination e.g array(page_number, page_limit)
+		//search table record
+		if(!empty($request->search)){
+			$text = trim($request->search);
+			$search_condition = "(
+				courrier.idcourrier LIKE ? OR
+				courrier.reference_courrier LIKE ? OR
+				courrier.date_courrier LIKE ? OR
+				courrier.date_reception LIKE ? OR
+				courrier.numero_courrier LIKE ? OR
+				courrier.date_saisie LIKE ? OR
+				courrier.expediteur LIKE ? OR
+				courrier.intitule LIKE ? OR
+				courrier.objet LIKE ? OR
+				courrier.fichier LIKE ? OR
+				courrier.sens LIKE ? OR
+				courrier.nature LIKE ? OR
+				courrier.date_deleted LIKE ? OR
+				courrier.is_deleted LIKE ? OR
+				courrier.etat LIKE ? OR
+				etat.idetat LIKE ? OR
+				etat.etat LIKE ?
+			)";
+			$search_params = array(
+				"%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%"
+			);
+			//setting search conditions
+			$db->where($search_condition, $search_params);
+			 //template to use when ajax search
+			$this->view->search_template = "courrier/search.php";
+		}
+		// Appliquer le filtrage hiérarchique selon le niveau de l'utilisateur
+		$this->applyHierarchicalFiltering($db, $request);
+
+		$db->join("etat", "courrier.etat = etat.idetat", "INNER");
+		$db->join("expediteur", "courrier.expediteur = expediteur.idexpediteur", "LEFT");
+		if(!empty($request->orderby)){
+			$orderby = $request->orderby;
+			$ordertype = (!empty($request->ordertype) ? $request->ordertype : ORDER_TYPE);
+			$db->orderBy($orderby, $ordertype);
+		}
+		else{
+			$db->orderBy("courrier.date_archivage", "DESC");
+		}
+		$db->groupBy("courrier.idcourrier");
+		$db->where("courrier.etat", 6); // Only archived
+		if($fieldname){
+			$db->where($fieldname , $fieldvalue); //filter by a single field name
+		}
+		if(!empty($request->courrier_etat)){
+			$val = $request->courrier_etat;
+			$db->where("courrier.etat", $val , "=");
+		}
+		if(!empty($request->courrier_expediteur)){
+			$val = $request->courrier_expediteur;
+			$db->where("courrier.expediteur", $val , "=");
+		}
+		$tc = $db->withTotalCount();
+		$records = $db->get($tablename, $pagination, $fields);
+		$records_count = count($records);
+		$total_records = intval($tc->totalCount);
+		$page_limit = $pagination[1];
+		$total_pages = ceil($total_records / $page_limit);
+		$data = new stdClass;
+		$data->records = $records;
+		$data->record_count = $records_count;
+		$data->total_records = $total_records;
+		$data->total_page = $total_pages;
+		if($db->getLastError()){
+			$this->set_page_error();
+		}
+		$page_title = $this->view->page_title = get_lang('archives_courrier');
+		$this->render_view("courrier/archives.php", $data); //render the full page
 	}
 }

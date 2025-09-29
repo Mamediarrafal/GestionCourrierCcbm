@@ -544,6 +544,27 @@ if ($modeldata['idprojet']=="2")
     );
     $db->insert("evenement", $table_data);
 }
+
+// Auto-archivage si etat_transmission = 3 (Approuvé)
+if ($modeldata['etat_transmission'] == 3) {
+    $db->where('idcourrier', $modeldata['idprojet']);
+    $db->update('courrier', array(
+        'etat' => 6,
+        'date_archivage' => datetime_now(),
+        'archive_par' => USER_ID
+    ));
+
+    // Log archivage
+    $archive_action = "Archivage final du courrier numéro : " . $num . " intitulé : " . $inti;
+    $archive_table_data = array(
+        "userid" => USER_ID,
+        "numero_courrier" => $num,
+        "reference_courrier" => $refc,
+        "idcourrier" => $modeldata['idprojet'],
+        "action" => $archive_action
+    );
+    $db->insert("evenement", $archive_table_data);
+}
 		# End of after update statement
 					$this->set_flash_msg(get_lang('enregistrement_mis_jour_avec_succ_s'), "success");
 return $this->redirect("transmission/suivi_transmissions?idprojet=" . urlencode($modeldata['idprojet']));
