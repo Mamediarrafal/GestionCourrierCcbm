@@ -76,9 +76,15 @@ class Menu{
 		),
 		
 		array(
-			'path' => 'courrier_sortant', 
-			'label' => 'Courrier sortant', 
+			'path' => 'courrier_sortant',
+			'label' => 'Courrier sortant',
 			'icon' => '<i class="material-icons ">fast_forward</i>'
+		),
+
+		array(
+			'path' => 'courrier/traitement_direct',
+			'label' => 'Traitement courriers',
+			'icon' => '<i class="material-icons ">create</i>'
 		)
 	);
 		

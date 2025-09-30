@@ -966,6 +966,185 @@ $db->insert("evenement", $table_data);
 	}
 
 	/**
+     * List unimputed courriers (etat=1) for direct treatment by directeur général (role 33)
+     * @param $fieldname (filter record by a field) 
+     * @param $fieldvalue (filter field value)
+     * @return BaseView
+     */
+	function traitement_direct($fieldname = null , $fieldvalue = null){
+		$request = $this->request;
+		$db = $this->GetModel();
+		$tablename = $this->tablename;
+		$fields = array("courrier.idcourrier",
+			"courrier.reference_courrier",
+			"courrier.date_courrier",
+			"courrier.date_reception",
+			"courrier.numero_courrier",
+			"courrier.date_saisie",
+			"expediteur.expediteur AS expediteur_nom",
+			"courrier.intitule",
+			"courrier.objet",
+			"courrier.fichier",
+			"etat.etat AS etat_etat",
+			"CONCAT('Traiter-',idcourrier) AS Traiter");
+		$pagination = $this->get_pagination(2000); // get current pagination e.g array(page_number, page_limit)
+		//search table record
+		if(!empty($request->search)){
+			$text = trim($request->search); 
+			$search_condition = "(
+				courrier.idcourrier LIKE ? OR 
+				courrier.reference_courrier LIKE ? OR 
+				courrier.date_courrier LIKE ? OR 
+				courrier.date_reception LIKE ? OR 
+				courrier.numero_courrier LIKE ? OR 
+				courrier.date_saisie LIKE ? OR 
+				courrier.expediteur LIKE ? OR 
+				courrier.intitule LIKE ? OR 
+				courrier.objet LIKE ? OR 
+				courrier.fichier LIKE ? OR 
+				courrier.sens LIKE ? OR 
+				courrier.nature LIKE ? OR 
+				courrier.date_deleted LIKE ? OR 
+				courrier.is_deleted LIKE ? OR 
+				courrier.etat LIKE ? OR 
+				etat.idetat LIKE ? OR 
+				etat.etat LIKE ? OR 
+				courrier.Traiter LIKE ?
+			)";
+			$search_params = array(
+				"%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%","%$text%"
+			);
+			//setting search conditions
+			$db->where($search_condition, $search_params);
+			 //template to use when ajax search
+			$this->view->search_template = "courrier/search.php";
+		}
+		// Appliquer le filtrage hiérarchique seulement si pas role 33 (bypass complet pour directeur général)
+		if(USER_ROLE != 33) {
+			$this->applyHierarchicalFiltering($db, $request);
+		}
+		// Filtrer sur etat=1 pour tous (mais role 33 voit tout sans restriction hiérarchique)
+		$db->where("courrier.etat", 1);
+
+		$db->join("etat", "courrier.etat = etat.idetat", "INNER");
+		$db->join("expediteur", "courrier.expediteur = expediteur.idexpediteur", "LEFT");
+		if(!empty($request->orderby)){
+			$orderby = $request->orderby;
+			$ordertype = (!empty($request->ordertype) ? $request->ordertype : ORDER_TYPE);
+			$db->orderBy($orderby, $ordertype);
+		}
+		else{
+			$db->orderBy("idcourrier", "DESC");
+		}
+		$db->groupBy("courrier.idcourrier");
+		if($fieldname){
+			$db->where($fieldname , $fieldvalue); //filter by a single field name
+		}
+		if(!empty($request->courrier_expediteur)){
+			$val = $request->courrier_expediteur;
+			$db->where("courrier.expediteur", $val , "=");
+		}
+		$tc = $db->withTotalCount();
+		$records = $db->get($tablename, $pagination, $fields);
+		$records_count = count($records);
+		$total_records = intval($tc->totalCount);
+		$page_limit = $pagination[1];
+		$total_pages = ceil($total_records / $page_limit);
+		$data = new stdClass;
+		$data->records = $records;
+		$data->record_count = $records_count;
+		$data->total_records = $total_records;
+		$data->total_page = $total_pages;
+		if($db->getLastError()){
+			$this->set_page_error();
+		}
+		$page_title = get_lang('traitement_courriers_direct');
+		$this->view->page_title = $page_title;
+		$data->page_title = $page_title;
+		$data->report_filename = date('Y-m-d') . '-' . $page_title;
+		$data->report_title = $page_title;
+		$data->report_layout = "report_layout.php";
+		$data->report_paper_size = "A4";
+		$data->report_orientation = "portrait";
+		$data->search_template = "courrier/search.php";
+
+		// Fetch expediteurs for the filter dropdown
+		$db_exped = $this->GetModel();
+		$expediteurs = $db_exped->get("expediteur", null, array("idexpediteur", "expediteur"));
+		$data->expediteurs = $expediteurs;
+
+		$this->render_view("courrier/traitement_direct.php", $data); //render the full page
+	}
+
+	/**
+     * Traiter un courrier directement (pour directeur général, role 33)
+     * @param $courrier_id ID du courrier à traiter
+     * @return JSON response
+     */
+	function traiter_direct($courrier_id = null) {
+		if(!$courrier_id) {
+			$response = array('success' => false, 'message' => 'ID du courrier manquant');
+			echo json_encode($response);
+			return;
+		}
+
+		// Vérifier que l'utilisateur est directeur général (role 33)
+		if(USER_ROLE != 33) {
+			$response = array('success' => false, 'message' => 'Vous n\'avez pas les droits pour traiter directement ce courrier');
+			echo json_encode($response);
+			return;
+		}
+
+		$db = $this->GetModel();
+
+		// Récupérer les informations du courrier
+		$db->where("idcourrier", $courrier_id);
+		$courrier = $db->getOne("courrier", array("idcourrier", "numero_courrier", "intitule", "etat"));
+
+		if(!$courrier) {
+			$response = array('success' => false, 'message' => 'Courrier non trouvé');
+			echo json_encode($response);
+			return;
+		}
+
+		// Vérifier que le courrier est non imputé (etat=1)
+		if($courrier['etat'] != 1) {
+			$response = array('success' => false, 'message' => 'Ce courrier ne peut pas être traité directement (doit être non imputé)');
+			echo json_encode($response);
+			return;
+		}
+
+		// Mettre à jour l'état du courrier à traité (etat=4)
+		$db->where("idcourrier", $courrier_id);
+		$update_data = array(
+			'etat' => 4, // État traité
+			'traite_par' => USER_ID,
+			'date_traitement' => datetime_now()
+		);
+
+		$bool = $db->update("courrier", $update_data);
+
+		if($bool) {
+			// Log de l'action dans evenement
+			$action = "Traitement direct du courrier numéro " . $courrier['numero_courrier'] . " intitulé : " . $courrier['intitule'];
+			$table_data = array(
+				"userid" => get_active_user('iduser'),
+				"numero_courrier" => $courrier['numero_courrier'],
+				"reference_courrier" => $courrier['reference_courrier'] ?? '',
+				"idcourrier" => $courrier_id,
+				"action" => $action
+			);
+			$db->insert("evenement", $table_data);
+
+			$response = array('success' => true, 'message' => 'Courrier traité directement avec succès');
+		} else {
+			$response = array('success' => false, 'message' => 'Erreur lors du traitement direct du courrier');
+		}
+
+		echo json_encode($response);
+	}
+
+	/**
      * Apply hierarchical filtering based on user level
      * @param $db Database object
      * @param $request Request object
