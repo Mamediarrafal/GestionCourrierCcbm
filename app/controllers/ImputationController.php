@@ -465,6 +465,11 @@ $db->insert("evenement", $table_data);
 		}
 		// Simplify and unify filtering to show only imputations assigned to the logged-in user
 		$db->where("imputation.iduser", USER_ID);
+		// Filtrer également par direction de l'utilisateur pour s'assurer que seules les imputations de la direction sont affichées
+		$user_direction = get_active_user('direction');
+		if($user_direction) {
+			$db->where("destinataire.direction", $user_direction);
+		}
 		if($fieldname){
 			$db->where($fieldname , $fieldvalue); //filter by a single field name
 		}

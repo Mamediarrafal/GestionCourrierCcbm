@@ -725,6 +725,9 @@ $db->insert("evenement", $table_data);
 		$db->join("instructions", "imputation.instruction = instructions.idinst", "LEFT");
 		$db->join("niveau_de_priorite", "imputation.niveau_de_priorite = niveau_de_priorite.idniveau", "LEFT");
 		$db->where("courrier.etat <> 6");
+		$user_direction = get_active_user('direction');
+		$user_division = get_active_user('division');
+		$db->where("(imputation.iduser = ? OR courrier.direction = ? OR courrier.division = ?)", array(USER_ID, $user_direction, $user_division));
 		if(!empty($request->orderby)){
 			$orderby = $request->orderby;
 			$ordertype = (!empty($request->ordertype) ? $request->ordertype : ORDER_TYPE);
@@ -791,7 +794,13 @@ $db->insert("evenement", $table_data);
 			$this->set_page_error();
 		}
 		$page_title = $this->view->page_title = get_lang('courriers_par_direction');
-		$this->render_view("courrier/list_par_direction.php", $data); //render the full page
+		// Vérifier si la vue partielle existe et l'utiliser à la place de la vue normale
+		$partial_view_path = "partials/courrier/list_par_direction.php";
+		if(file_exists(ROOT . "app/views/" . $partial_view_path)){
+			$this->render_view($partial_view_path, $data);
+		} else {
+			$this->render_view("courrier/list_par_direction.php", $data);
+		}
 	}
 
 	/**
@@ -988,8 +997,8 @@ $db->insert("evenement", $table_data);
 		// Filtrage hiérarchique selon le niveau de l'utilisateur (SAUF POUR L'ADMIN)
 		switch($user_level) {
 			case 1: // Niveau 1 - Directeurs et Coordonnateurs
-				// Peuvent voir tous les courriers de leur direction
-				if($user_direction) {
+				// Peuvent voir tous les courriers de leur direction, sauf pour le rôle 5 (Directeur)
+				if($user_role != 5 && $user_direction) {
 					$db->where("courrier.direction", $user_direction);
 				}
 				break;
@@ -999,13 +1008,18 @@ $db->insert("evenement", $table_data);
 				if($user_division) {
 					$db->where("courrier.division", $user_division);
 				}
-				// Ajouter les courriers qui leur sont spécifiquement assignés
-				$db->where("(courrier.assigne_a = ? OR courrier.division = ?)", array(USER_ID, $user_division));
+				// Removed reference to non-existent 'courrier.assigne_a' column
+				// $db->where("(courrier.assigne_a = ? OR courrier.division = ?)", array(USER_ID, $user_division));
 				break;
 
 			default: // Full access ou autres niveaux
 				// Pas de filtrage supplémentaire
 				break;
+		}
+
+		// Appliquer le filtrage par direction pour tous les utilisateurs non-admin et non-directeur général
+		if($user_role != 1 && $user_role != 5 && $user_direction) {
+			$db->where("(courrier.direction = ? OR imputation.iduser = ?)", array($user_direction, USER_ID));
 		}
 	}
 

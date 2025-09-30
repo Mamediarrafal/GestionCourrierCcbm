@@ -23,10 +23,10 @@ $show_pagination = $this->show_pagination;
         <div class="container-fluid">
             <div class="row ">
                 <div class="col ">
-                    <h5 class="record-title"><?php print_lang('traitement_courriers'); ?></h5>
+                    <h5 class="record-title"><?php print_lang('courriers_par_direction'); ?></h5>
                 </div>
                 <div class="col-sm-4 ">
-                    <form  class="search" action="<?php print_link('courrier/traitement'); ?>" method="get">
+                    <form  class="search" action="<?php print_link('courrier/list_par_direction'); ?>" method="get">
                         <div class="input-group">
                             <input value="<?php echo get_value('search'); ?>" class="form-control" type="text" name="search"  placeholder="<?php print_lang('chercher'); ?>" />
                                 <div class="input-group-append">
@@ -48,7 +48,7 @@ $show_pagination = $this->show_pagination;
                                     if(!empty($field_name)){
                                     ?>
                                     <li class="breadcrumb-item">
-                                        <a class="text-decoration-none" href="<?php print_link('courrier/traitement'); ?>">
+                                        <a class="text-decoration-none" href="<?php print_link('courrier/list_par_direction'); ?>">
                                             <i class="material-icons">arrow_back</i>
                                         </a>
                                     </li>
@@ -58,14 +58,14 @@ $show_pagination = $this->show_pagination;
                                     <li  class="breadcrumb-item active text-capitalize font-weight-bold">
                                         <?php echo (get_value("label") ? get_value("label")  :  make_readable(urldecode($field_value))); ?>
                                     </li>
-                                    <?php 
-                                    }   
+                                    <?php
+                                    }
                                     ?>
                                     <?php
                                     if(get_value("search")){
                                     ?>
                                     <li class="breadcrumb-item">
-                                        <a class="text-decoration-none" href="<?php print_link('courrier/traitement'); ?>">
+                                        <a class="text-decoration-none" href="<?php print_link('courrier/list_par_direction'); ?>">
                                             <i class="material-icons">arrow_back</i>
                                         </a>
                                     </li>
@@ -100,7 +100,7 @@ $show_pagination = $this->show_pagination;
                                 <div class="p-2">
                                     <select   name="courrier_etat" class="form-control custom ">
                                         <option value=""><?php print_lang('s_lectionnez_une_valeur'); ?></option>
-                                        <?php 
+                                        <?php
                                         $courrier_etat_options = $comp_model -> courrier_courrieretat_option_list();
                                         if(!empty($courrier_etat_options)){
                                         foreach($courrier_etat_options as $option){
@@ -123,7 +123,7 @@ $show_pagination = $this->show_pagination;
                                 <div class="p-2">
                                     <select   name="courrier_expediteur" class="form-control custom ">
                                         <option value=""><?php print_lang('s_lectionnez_une_valeur'); ?></option>
-                                        <?php 
+                                        <?php
                                         $courrier_expediteur_options = $comp_model -> courrier_courrierexpediteur_option_list();
                                         if(!empty($courrier_expediteur_options)){
                                         foreach($courrier_expediteur_options as $option){
@@ -142,32 +142,9 @@ $show_pagination = $this->show_pagination;
                                 </div>
                             </div>
                             <div class="card mb-3">
-                                <div class="card-header h4 h4"><h5>Division</h5></div>
-                                <div class="p-2">
-                                    <select   name="courrier_division" class="form-control custom ">
-                                        <option value=""><?php print_lang('s_lectionnez_une_valeur'); ?></option>
-                                        <?php
-                                        $courrier_division_options = $comp_model -> courrier_courrierdivision_option_list();
-                                        if(!empty($courrier_division_options)){
-                                        foreach($courrier_division_options as $option){
-                                        $value = (!empty($option['value']) ? $option['value'] : null);
-                                        $label = (!empty($option['label']) ? $option['label'] : $value);
-                                        $selected = $this->set_field_selected('courrier_division',$value);
-                                        ?>
-                                        <option <?php echo $selected; ?> value="<?php echo $value; ?>">
-                                            <?php echo $label; ?>
-                                        </option>
-                                        <?php
-                                        }
-                                        }
-                                        ?>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="card mb-3">
                                 <div class="card-header h4 h4"><h5>Date Imputation</h5></div>
                                 <div class="p-2">
-                                    <input name="imputation_date_imputation" class="form-control datepicker" data-range="true" data-multiple-separator="-to-" placeholder="Date Imputation" value="<?php echo get_value('imputation_date_imputation'); ?>" />
+                                    <input class="form-control datepicker"  value="<?php echo $this->set_field_value('imputation_date_imputation'); ?>" type="datetime-local"  name="imputation_date_imputation" placeholder="Select a value ..." />
                                 </div>
                             </div>
                             <div class="card mb-3">
@@ -176,7 +153,7 @@ $show_pagination = $this->show_pagination;
                                     <select   name="imputation_etat_traitement" class="form-control custom ">
                                         <option value=""><?php print_lang('s_lectionnez_une_valeur'); ?></option>
                                         <?php
-                                        $imputation_etat_traitement_options = $comp_model -> imputation_etat_traitement_option_list();
+                                        $imputation_etat_traitement_options = $comp_model -> imputation_imputationetattraitement_option_list();
                                         if(!empty($imputation_etat_traitement_options)){
                                         foreach($imputation_etat_traitement_options as $option){
                                         $value = (!empty($option['value']) ? $option['value'] : null);
@@ -199,7 +176,7 @@ $show_pagination = $this->show_pagination;
                                     <select   name="imputation_niveau_de_priorite" class="form-control custom ">
                                         <option value=""><?php print_lang('s_lectionnez_une_valeur'); ?></option>
                                         <?php
-                                        $imputation_niveau_de_priorite_options = $comp_model -> imputation_niveau_de_priorite_option_list();
+                                        $imputation_niveau_de_priorite_options = $comp_model -> imputation_imputationniveaudepriorite_option_list();
                                         if(!empty($imputation_niveau_de_priorite_options)){
                                         foreach($imputation_niveau_de_priorite_options as $option){
                                         $value = (!empty($option['value']) ? $option['value'] : null);
@@ -229,8 +206,8 @@ $show_pagination = $this->show_pagination;
                             if(!empty(get_value('courrier_etat'))){
                             ?>
                             <div class="filter-chip card bg-light">
-                                <b>Courrier Etat :</b> 
-                                <?php 
+                                <b>Courrier Etat :</b>
+                                <?php
                                 if(get_value('courrier_etatlabel')){
                                 echo get_value('courrier_etatlabel');
                                 }
@@ -250,8 +227,8 @@ $show_pagination = $this->show_pagination;
                             if(!empty(get_value('courrier_expediteur'))){
                             ?>
                             <div class="filter-chip card bg-light">
-                                <b>Courrier Expediteur :</b> 
-                                <?php 
+                                <b>Courrier Expediteur :</b>
+                                <?php
                                 if(get_value('courrier_expediteurlabel')){
                                 echo get_value('courrier_expediteurlabel');
                                 }
@@ -268,33 +245,13 @@ $show_pagination = $this->show_pagination;
                             }
                             ?>
                             <?php
-                            if(!empty(get_value('courrier_division'))){
-                            ?>
-                            <div class="filter-chip card bg-light">
-                                <b>Courrier Division :</b> 
-                                <?php 
-                                if(get_value('courrier_divisionlabel')){
-                                echo get_value('courrier_divisionlabel');
-                                }
-                                else{
-                                echo get_value('courrier_division');
-                                }
-                                $remove_link = unset_get_value('courrier_division', $this->route->page_url);
-                                ?>
-                                <a href="<?php print_link($remove_link); ?>" class="close-btn">
-                                    &times;
-                                </a>
-                            </div>
-                            <?php
-                            }
-                            ?>
-                            <?php
                             if(!empty(get_value('imputation_date_imputation'))){
                             ?>
                             <div class="filter-chip card bg-light">
-                                <b>Date Imputation :</b> 
+                                <b>Date Imputation :</b>
                                 <?php echo get_value('imputation_date_imputation'); ?>
-                                <?php $remove_link = unset_get_value('imputation_date_imputation', $this->route->page_url); ?>
+                                $remove_link = unset_get_value('imputation_date_imputation', $this->route->page_url);
+                                ?>
                                 <a href="<?php print_link($remove_link); ?>" class="close-btn">
                                     &times;
                                 </a>
@@ -306,8 +263,8 @@ $show_pagination = $this->show_pagination;
                             if(!empty(get_value('imputation_etat_traitement'))){
                             ?>
                             <div class="filter-chip card bg-light">
-                                <b>Etat Traitement :</b> 
-                                <?php 
+                                <b>Etat Traitement :</b>
+                                <?php
                                 if(get_value('imputation_etat_traitementlabel')){
                                 echo get_value('imputation_etat_traitementlabel');
                                 }
@@ -327,8 +284,8 @@ $show_pagination = $this->show_pagination;
                             if(!empty(get_value('imputation_niveau_de_priorite'))){
                             ?>
                             <div class="filter-chip card bg-light">
-                                <b>Niveau Priorité :</b> 
-                                <?php 
+                                <b>Niveau Priorité :</b>
+                                <?php
                                 if(get_value('imputation_niveau_de_prioritelabel')){
                                 echo get_value('imputation_niveau_de_prioritelabel');
                                 }
@@ -360,10 +317,10 @@ $show_pagination = $this->show_pagination;
                                                 <th  class="td-etat_etat"> <?php print_lang('etat_courrier'); ?></th>
                                                 <th  class="td-date_imputation"> Date Imputation</th>
                                                 <th  class="td-delai_traitement"> Délai Traitement</th>
-                                                <th  class="td-date_limite_traite"> Date Limite</th>
-                                                <th  class="td-instructions_instruction"> Instructions</th>
-                                                <th  class="td-etat_traitement_etat"> Etat Traitement</th>
-                                                <th  class="td-priorite_niveau"> Priorité</th>
+                                                <th  class="td-date_limite"> Date Limite</th>
+                                                <th  class="td-instructions"> Instructions</th>
+                                                <th  class="td-etat_traitement"> Etat Traitement</th>
+                                                <th  class="td-priorite"> Priorité</th>
                                                 <th  class="td-action"> Action</th>
                                             </tr>
                                         </thead>
@@ -376,6 +333,7 @@ $show_pagination = $this->show_pagination;
                                             $counter = 0;
                                             foreach($records as $data){
                                             $rec_id = (!empty($data['idcourrier']) ? urlencode($data['idcourrier']) : null);
+                                            $imputation_id = (!empty($data['idimputation']) ? urlencode($data['idimputation']) : null);
                                             $counter++;
                                             ?>
                                             <tr>
@@ -388,17 +346,17 @@ $show_pagination = $this->show_pagination;
                                                 <td class="td-etat_etat"> <?php echo $data['etat_etat']; ?></td>
                                                 <td class="td-date_imputation"> <?php echo $data['date_imputation']; ?></td>
                                                 <td class="td-delai_traitement"> <?php echo $data['delai_traitement']; ?></td>
-                                                <td class="td-date_limite_traite"> <?php echo $data['date_limite_traite']; ?></td>
-                                                <td class="td-instructions_instruction"> <?php echo $data['instructions_instruction']; ?></td>
-                                                <td class="td-etat_traitement_etat"> <?php echo $data['etat_traitement_etat']; ?></td>
-                                                <td class="td-priorite_niveau"> <?php echo $data['priorite_niveau']; ?></td>
+                                                <td class="td-date_limite"> <?php echo $data['date_limite']; ?></td>
+                                                <td class="td-instructions"> <?php echo $data['instruction']; ?></td>
+                                                <td class="td-etat_traitement"> <?php echo $data['etat_traitement_etat_imputation']; ?></td>
+                                                <td class="td-priorite"> <?php echo $data['niveau_de_priorite_niveau']; ?></td>
                                                 <td class="td-action">
-                                                    <?php if(in_array($data['etat_traitement_etat'], ['En attente', 'En cours'])): ?>
-                                                        <a href="<?php print_link("imputation/edit_traitement/" . $data['idimputation']); ?>" class="btn btn-sm btn-primary">Traiter</a>
+                                                    <?php if(in_array($data['etat_traitement'], [1,4])): ?>
+                                                        <a href="<?php print_link("imputation/edit_traitement/" . $imputation_id); ?>" class="btn btn-sm btn-primary">Traiter</a>
                                                     <?php endif; ?>
                                                 </td>
                                             </tr>
-                                            <?php 
+                                            <?php
                                             }
                                             ?>
                                             <!--endrecord-->
@@ -408,7 +366,7 @@ $show_pagination = $this->show_pagination;
                                         }
                                         ?>
                                     </table>
-                                    <?php 
+                                    <?php
                                     if(empty($records)){
                                     ?>
                                     <h4 class="bg-light text-center border-top text-muted animated bounce  p-3">
@@ -422,12 +380,12 @@ $show_pagination = $this->show_pagination;
                                 if( $show_footer && !empty($records)){
                                 ?>
                                 <div class=" border-top mt-2">
-                                    <div class="row justify-content-center">    
-                                        <div class="col-md-auto justify-content-center">    
-                                            <div class="p-3 d-flex justify-content-between">    
+                                    <div class="row justify-content-center">
+                                        <div class="col-md-auto justify-content-center">
+                                            <div class="p-3 d-flex justify-content-between">
                                             </div>
                                         </div>
-                                        <div class="col">   
+                                        <div class="col">
                                             <?php
                                             if($show_pagination == true){
                                             $pager = new Pagination($total_records, $record_count);
